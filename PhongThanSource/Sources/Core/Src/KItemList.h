@@ -154,6 +154,9 @@ public:
 	BOOL		Lock(int nIdx, BOOL bLock);
 	BOOL		UnLock(int nIdx, BOOL bUnLock);
 	void		SyncItem(int nIdx, BOOL bIsNew = FALSE, int nPlace = 0, int nX = 0, int nY = 0, int nPlayerIndex = 0);
+#ifndef _SERVER
+	void		NotifyItemChanged(int nIdx);
+#endif
 	void		SyncItemMagicAttrib(int nIdx);
 	void		SyncItemDurability(int nIdx);
 

@@ -100,7 +100,7 @@ void	CoreDrawGameObj(unsigned int uObjGenre, unsigned int uId, int x, int y, int
 							nHeight += SHOW_SPACE_HEIGHT;//�ÿ�
 						}
 							if (Player[CLIENT_PLAYER_INDEX].GetTargetNpc() && Player[CLIENT_PLAYER_INDEX].GetTargetNpc() == uId)
-								nHeight = Npc[uId].PaintInfo(nHeight, nWorldInfoFontSize + 2, 0xff000000);	//��ѡ�е������Ŵ���ʾ
+								nHeight = Npc[uId].PaintInfo(nHeight, nWorldInfoFontSize, 0xff000000);	//��ѡ�е������Ŵ���ʾ
 							else
 								nHeight = Npc[uId].PaintInfo(nHeight, nWorldInfoFontSize, 0xff000000);
 

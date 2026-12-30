@@ -1186,10 +1186,7 @@ void KProtocolProcess::s2cSyncItem(BYTE* pMsg)
 	}
 	else
 	{
-		Player[CLIENT_PLAYER_INDEX].m_ItemList.Add(nIndex,
-			Player[CLIENT_PLAYER_INDEX].m_ItemList.m_Items[nIndex].nPlace,
-			Player[CLIENT_PLAYER_INDEX].m_ItemList.m_Items[nIndex].nX,
-			Player[CLIENT_PLAYER_INDEX].m_ItemList.m_Items[nIndex].nY);
+		Player[CLIENT_PLAYER_INDEX].m_ItemList.NotifyItemChanged(nIndex);
 	}
 }
 

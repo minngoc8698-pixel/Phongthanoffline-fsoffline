@@ -432,10 +432,10 @@ int KMyApp::HandleInput(UINT uMsg, WPARAM wParam, LPARAM lParam) {
             pSetting->GetString("InfoString", QUIT_QUESTION_ID, "", szMsg, sizeof(szMsg));
             pSetting->GetString("InfoString", GAME_TITLE, "", szTitle, sizeof(szTitle));
 
-            if (szMsg[0] && szTitle[0]) {
-                nRet = (MessageBox(g_GetMainHWnd(), szMsg, szTitle,
-                                   MB_YESNO | MB_ICONQUESTION) != IDYES);
-            }
+            nRet = (MessageBoxW(g_GetMainHWnd(),
+                                L"B\u1EA1n c\u00F3 mu\u1ED1n tho\u00E1t game Phong Th\u1EA7n kh\u00F4ng?",
+                                L"Phong Th\u1EA7n",
+                                MB_YESNO | MB_ICONQUESTION) != IDYES);
         }
     }
     return nRet;

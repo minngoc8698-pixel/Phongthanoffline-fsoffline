@@ -574,6 +574,38 @@ int KItemList::Add(int nIdx, int nPlace, int nX, int nY, bool bAutoStack)
 	return i;
 }
 
+#ifndef _SERVER
+void KItemList::NotifyItemChanged(int nIdx)
+{
+	int nListIdx = FindSame(nIdx);
+	if (nListIdx <= 0)
+		return;
+	int nPlace = m_Items[nListIdx].nPlace;
+	int nX = m_Items[nListIdx].nX;
+	int nY = m_Items[nListIdx].nY;
+	KUiObjAtContRegion pInfo;
+	memset(&pInfo, 0, sizeof(pInfo));
+	pInfo.Obj.uGenre = CGOG_ITEM;
+	pInfo.Obj.uId = nIdx;
+	pInfo.Region.Width = Item[nIdx].GetWidth();
+	pInfo.Region.Height = Item[nIdx].GetHeight();
+	switch (nPlace)
+	{
+	case pos_immediacy:       pInfo.Region.h = nX; pInfo.Region.v = nY; pInfo.eContainer = UOC_IMMEDIA_ITEM; break;
+	case pos_equiproom:       pInfo.Region.h = nX; pInfo.Region.v = nY; pInfo.eContainer = UOC_ITEM_TAKE_WITH; break;
+	case pos_equiproomex:     pInfo.Region.h = nX; pInfo.Region.v = nY; pInfo.eContainer = UOC_ITEM_TAKE_WITH_EX; break;
+	case pos_repositoryroom:  pInfo.Region.h = nX; pInfo.Region.v = nY; pInfo.eContainer = UOC_STORE_BOX; break;
+	case pos_repositoryroom1: pInfo.Region.h = nX; pInfo.Region.v = nY; pInfo.eContainer = UOC_STORE_BOX1; break;
+	case pos_repositoryroom2: pInfo.Region.h = nX; pInfo.Region.v = nY; pInfo.eContainer = UOC_STORE_BOX2; break;
+	case pos_repositoryroom3: pInfo.Region.h = nX; pInfo.Region.v = nY; pInfo.eContainer = UOC_STORE_BOX3; break;
+	case pos_repositoryroom4: pInfo.Region.h = nX; pInfo.Region.v = nY; pInfo.eContainer = UOC_STORE_BOX4; break;
+	case pos_repositoryroom5: pInfo.Region.h = nX; pInfo.Region.v = nY; pInfo.eContainer = UOC_STORE_BOX5; break;
+	default: return;
+	}
+	CoreDataChanged(GDCNI_OBJECT_CHANGED, (DWORD)&pInfo, 1);
+}
+#endif
+
 /*!*****************************************************************************
 // Function		: KItemList::Remove
 // Purpose		: ���ʧȥһ��װ��

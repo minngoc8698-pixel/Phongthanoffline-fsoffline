@@ -209,6 +209,7 @@ void KUiStatus::LoadScheme(class KIniFile *pIni) {
     m_NormalStatusBg.Init(pIni, "ImgNormalStatusBG");
     m_StatusTab.Init(pIni, "StatusBtn");
     m_StatusTab.Hide();
+    m_MoveSpeed.Hide();
     m_NormalStatusBtn.Init(pIni, "BtnNormalStatus");
     m_JEvilStatusBtn.Init(pIni, "BtnJEvilStatus");
     m_Close.Init(pIni, "CloseBtn");

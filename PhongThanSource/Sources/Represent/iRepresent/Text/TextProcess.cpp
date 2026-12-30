@@ -181,28 +181,27 @@ int KTextProcess::GetSimplexText(int &nSimplexStartPos, KTP_CTRL& HeadCtrl, KTP_
 		}
 		if (m_nMaxLineLen)
 		{
+			bool bAutoWrap = false;
 			if (m_nCurrentLineLen >= m_nMaxLineLen)
-			{
-				TailCtrl.cCtrl = KTC_ENTER;
-				break;
-			}
+				bAutoWrap = true;
 			else if (cCode == KTC_SPACE && m_fCurrentLineLen > 0)
 			{
 				int nNextWordLen = TGetNextWordVisibleLen((const char*)m_pBuffer, m_nReadPos, m_nCount);
 				if (nNextWordLen > 0 && nNextWordLen <= m_nMaxLineLen && m_fCurrentLineLen + nNextWordLen > m_nMaxLineLen)
-				{
-					TailCtrl.cCtrl = KTC_ENTER;
-					break;
-				}
+					bAutoWrap = true;
 			}
-			if (m_nCurrentLineLen && m_nCurrentLineLen + 3 >= m_nMaxLineLen)
+			if (!bAutoWrap && m_nCurrentLineLen && m_nCurrentLineLen + 3 >= m_nMaxLineLen)
 			{
 				const char* pNext = TGetSecondVisibleCharacterThisLine((const char*)m_pBuffer, m_nReadPos, m_nCount);
 				if (pNext && TIsCharacterNotAlowAtLineHead(pNext))
-				{
-					TailCtrl.cCtrl = KTC_ENTER;
-					break;
-				}
+					bAutoWrap = true;
+			}
+			if (bAutoWrap)
+			{
+				if (m_nReadPos < m_nCount && (unsigned char)m_pBuffer[m_nReadPos] == KTC_SPACE)
+					m_nReadPos++;
+				TailCtrl.cCtrl = KTC_ENTER;
+				break;
 			}
 		}
 	}
@@ -873,19 +872,26 @@ void KTextProcess::GetCurLineHeight(int& nSpanLines, int& nHeight, int nFontSize
 			}
 			if (m_nMaxLineLen)
 			{
+				bool bAutoWrap = false;
 				if (m_nCurrentLineLen >= m_nMaxLineLen)
-					break;
+					bAutoWrap = true;
 				else if (cCode == KTC_SPACE && m_fCurrentLineLen > 0)
 				{
 					int nNextWordLen = TGetNextWordVisibleLen((const char*)m_pBuffer, m_nReadPos, m_nCount);
 					if (nNextWordLen > 0 && nNextWordLen <= m_nMaxLineLen && m_fCurrentLineLen + nNextWordLen > m_nMaxLineLen)
-						break;
+						bAutoWrap = true;
 				}
-				if (m_nCurrentLineLen && m_nCurrentLineLen + 3 >= m_nMaxLineLen)
+				if (!bAutoWrap && m_nCurrentLineLen && m_nCurrentLineLen + 3 >= m_nMaxLineLen)
 				{
 					const char* pNext = TGetSecondVisibleCharacterThisLine((const char*)m_pBuffer, m_nReadPos, m_nCount);
 					if (pNext && TIsCharacterNotAlowAtLineHead(pNext))
-						break;
+						bAutoWrap = true;
+				}
+				if (bAutoWrap)
+				{
+					if (m_nReadPos < m_nCount && (unsigned char)m_pBuffer[m_nReadPos] == KTC_SPACE)
+						m_nReadPos++;
+					break;
 				}
 			}
 		}

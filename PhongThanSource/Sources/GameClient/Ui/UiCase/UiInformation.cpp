@@ -13,8 +13,11 @@
 #include "../UiSoundSetting.h"
 #include "../../../Core/Src/CoreShell.h"
 #include "../../../Engine/Src/KDebug.h"
+#include "../../../Represent/iRepresent/iRepresentShell.h"
+#include "../../../Represent/iRepresent/KRepresentUnit.h"
 
 extern iCoreShell *g_pCoreShell;
+extern iRepresentShell *g_pRepresentShell;
 
 #define    SCHEME_INI    "UiInformation.ini"
 
@@ -89,6 +92,24 @@ void KUiInformation::Show(const char *pInformation,
         m_nLeftTime = nLeftTime;
         m_pCallerWnd = pCallerWnd;
         m_uCallerParam = uParam;
+        if (m_Width < 260 || m_Height < 100) {
+            int nSW = 1024, nSH = 688;
+            Wnd_GetScreenSize(nSW, nSH);
+            SetSize(320, 116);
+            SetPosition((nSW - 320) / 2, (nSH - 116) / 2);
+            m_Information.SetPosition(16, 20);
+            m_Information.SetSize(288, 44);
+            m_FirstBtn.SetPosition(52, 74);
+            m_FirstBtn.SetSize(96, 24);
+            m_SecondBtn.SetPosition(172, 74);
+            m_SecondBtn.SetSize(96, 24);
+            m_nOrigFirstBtnXPos = 52;
+            m_nCentreBtnXPos = 112;
+            m_Information.SetTextColor(0x00F5EBD6);
+            m_Information.SetBorderTextColor(0x00000000);
+            m_FirstBtn.SetColor(0x00FFE49C, 0x00FFFFFF, 0x00E0C070);
+            m_SecondBtn.SetColor(0x00E0E0E0, 0x00FFFFFF, 0x00B8B8B8);
+        }
         m_Information.SetText(pInformation, nInformationLen);
 
         if (pszSecondBtnText && pszFirstBtnText == NULL) {
@@ -154,11 +175,17 @@ int KUiInformation::WndProc(unsigned int uMsg, unsigned int uParam, int nParam) 
                 Hide(1);
             break;
         case WM_KEYDOWN:
-            if (uParam == VK_RETURN || uParam == VK_SPACE || uParam == VK_ESCAPE) {
-                if (!m_SecondBtn.IsVisible()) {
-                    Hide(m_FirstBtn.IsVisible() ? 0 : -1);
+            if (uParam == VK_RETURN) {
+                if (m_FirstBtn.IsVisible()) {
+                    Hide(0);
                     nRet = true;
                 }
+            } else if (uParam == VK_ESCAPE) {
+                Hide(m_SecondBtn.IsVisible() ? 1 : (m_FirstBtn.IsVisible() ? 0 : -1));
+                nRet = true;
+            } else if (uParam == VK_SPACE && !m_SecondBtn.IsVisible()) {
+                Hide(m_FirstBtn.IsVisible() ? 0 : -1);
+                nRet = true;
             }
             break;
         default:
@@ -166,6 +193,52 @@ int KUiInformation::WndProc(unsigned int uMsg, unsigned int uParam, int nParam) 
             break;
     }
     return nRet;
+}
+
+void KUiInformation::PaintWindow() {
+    if (g_pRepresentShell && m_Width > 20 && m_Height > 20) {
+        KRUShadow bg;
+        bg.Color.Color_dw = 0x040b0e12;
+        bg.oPosition.nX = m_nAbsoluteLeft;
+        bg.oPosition.nY = m_nAbsoluteTop;
+        bg.oEndPos.nX = m_nAbsoluteLeft + m_Width;
+        bg.oEndPos.nY = m_nAbsoluteTop + m_Height;
+        g_pRepresentShell->DrawPrimitives(1, &bg, RU_T_SHADOW, true);
+        KRURect border;
+        border.Color.Color_dw = 0x00A88D52;
+        border.oPosition.nX = m_nAbsoluteLeft;
+        border.oPosition.nY = m_nAbsoluteTop;
+        border.oEndPos.nX = m_nAbsoluteLeft + m_Width - 1;
+        border.oEndPos.nY = m_nAbsoluteTop + m_Height - 1;
+        g_pRepresentShell->DrawPrimitives(1, &border, RU_T_RECT, true);
+        if (!m_Image.szImage[0]) {
+            KWndPureTextBtn* btns[2] = { &m_FirstBtn, &m_SecondBtn };
+            for (int b = 0; b < 2; ++b) {
+                if (btns[b]->IsVisible()) {
+                    int bx, by, bw, bh;
+                    btns[b]->GetAbsolutePos(&bx, &by);
+                    btns[b]->GetSize(&bw, &bh);
+                    if (bw > 8 && bh > 8) {
+                        KRUShadow bbg;
+                        bbg.Color.Color_dw = 0x04241e14;
+                        bbg.oPosition.nX = bx;
+                        bbg.oPosition.nY = by;
+                        bbg.oEndPos.nX = bx + bw;
+                        bbg.oEndPos.nY = by + bh;
+                        g_pRepresentShell->DrawPrimitives(1, &bbg, RU_T_SHADOW, true);
+                        KRURect br;
+                        br.Color.Color_dw = 0x009E844C;
+                        br.oPosition.nX = bx;
+                        br.oPosition.nY = by;
+                        br.oEndPos.nX = bx + bw - 1;
+                        br.oEndPos.nY = by + bh - 1;
+                        g_pRepresentShell->DrawPrimitives(1, &br, RU_T_RECT, true);
+                    }
+                }
+            }
+        }
+    }
+    KWndShowAnimate::PaintWindow();
 }
 
 void KUiInformation::Breathe() {

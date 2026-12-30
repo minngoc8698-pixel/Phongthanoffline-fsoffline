@@ -155,8 +155,8 @@ bool GetFileTimeVersionString(const char* pszFile, char* pszVersionString, int n
 //	���ܣ������Ƴ���Ϣ
 //--------------------------------------------------------------------------
 void UiPostQuitMsg() {
-    if (g_UiBase.SavePrivateConfig())
-        s_UiLiveSeed = UI_LIVING_S_DEAD;
+    g_UiBase.SavePrivateConfig();
+    s_UiLiveSeed = UI_LIVING_S_DEAD;
 }
 
 //�Ƿ��Ѿ�ѡ���˳�����

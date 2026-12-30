@@ -29,6 +29,7 @@ private:
     void Hide(int nBtnIndex);                    //Òþ²Ø´°¿Ú
     int WndProc(unsigned int uMsg, unsigned int uParam, int nParam);//´°¿Úº¯Êý
     void Breathe();
+    void PaintWindow();
 
 private:
     KWndText256 m_Information;

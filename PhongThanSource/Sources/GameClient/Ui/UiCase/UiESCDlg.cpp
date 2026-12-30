@@ -23,6 +23,9 @@
 #include "../UiSoundSetting.h"
 #include "UiHelper2.h"
 #include "UiTaskNote.h"
+#include "UiInformation.h"
+
+#define ESC_CONFIRM_EXIT_GAME 0x50544558
 
 extern iCoreShell *g_pCoreShell;
 
@@ -133,6 +136,15 @@ int KUiESCDlg::WndProc(unsigned int uMsg, unsigned int uParam, int nParam) {
         case WND_N_BUTTON_CLICK:
             OnClickButton((KWndWindow *) uParam);
             break;
+        case WND_M_OTHER_WORK_RESULT:
+            if (uParam == ESC_CONFIRM_EXIT_GAME && nParam == 0) {
+                g_pCoreShell->OperationRequest(GOI_EXIT_GAME, 0, 0);
+                g_LoginLogic.ReturnToIdle();
+                KUiStatus::CloseWindow(true);
+                UiEndGame();
+                UiPostQuitMsg();
+            }
+            break;
         case WM_KEYDOWN:
             nRet = OnKeyDown(uParam);
             break;
@@ -208,11 +220,7 @@ void KUiESCDlg::OnClickButton(KWndWindow *pWnd) {
         KUiOptions::OpenWindow();
     } else if (pWnd == (KWndWindow *) &m_ExitGameBtn) {
         Hide();
-        g_pCoreShell->OperationRequest(GOI_EXIT_GAME, 0, 0);
-        g_LoginLogic.ReturnToIdle();
-        KUiStatus::CloseWindow(true);
-        UiEndGame();
-        KUiInit::OpenWindow(true, false);
+        UIMessageBox("B\xb9n c\xe3 mu\xe8n l\xadu v\xb5 tho\xb8t game kh\xabng?", this, "X\xb8""c nh\xcbn", "H\xf1y", ESC_CONFIRM_EXIT_GAME);
     } else if (pWnd == (KWndWindow *) &m_OfflineBtn) {
         g_pCoreShell->OperationRequest(GOI_OFFLINE, 0, 0); // uy thac
         //	KUiStatus::CloseWindow(true);

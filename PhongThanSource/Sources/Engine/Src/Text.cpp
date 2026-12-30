@@ -838,6 +838,8 @@ int	TGetEncodedTextLineCount(const char* pBuffer, int nCount, int nWrapCharaNum,
 		}
 		if (bNextLine)
 		{
+			if (cCode != KTC_ENTER && nPos < nCount && (unsigned char)pBuffer[nPos] == KTC_SPACE)
+				nPos++;
 			if (nSkipLine > 0)
 			{
 				nSkipLine -= 1 + nExtraLineForInlinePic;
@@ -995,6 +997,8 @@ int	TGetEncodedItemChatLineCount(const char* pBuffer, int nCount, int nWrapChara
 		}
 		if (bNextLine)
 		{
+			if (cCode != KTC_ENTER && nPos < nCount && (unsigned char)pBuffer[nPos] == KTC_SPACE)
+				nPos++;
 			if (nSkipLine > 0)
 			{
 				nSkipLine -= 1 + nExtraLineForInlinePic;
@@ -1147,6 +1151,8 @@ int TGetEncodeStringLineHeadPos(const char* pBuffer, int nCount, int nLine, int 
 		}
 		if (bNextLine)
 		{
+			if (cCode != KTC_ENTER && nPos < nCount && (unsigned char)pBuffer[nPos] == KTC_SPACE)
+				nPos++;
 //			if (nSkipLine > 0)
 //			{
 //				nSkipLine -= 1 + nExtraLineForInlinePic;

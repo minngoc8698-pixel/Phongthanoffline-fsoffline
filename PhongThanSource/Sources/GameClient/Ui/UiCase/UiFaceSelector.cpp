@@ -136,7 +136,7 @@ void KUiFaceSelector::Initialize() {
 }
 
 void KUiFaceSelector::LoadFaceList() {
-    if (ms_pFaceList == NULL) {
+    if (ms_pFaceList != NULL) {
         free(ms_pFaceList);
         ms_pFaceList = NULL;
     }

@@ -518,9 +518,28 @@ void KWndObjectMatrix::PaintWindow() {
 // -------------------------------------------------------------------------
 int KWndObjectMatrix::AddObject(KUiDraggedObject *pObject, int nCount) {
     if (pObject && nCount > 0) {
-        int i, nValidCount = 0;
+        int i, j, nValidCount = 0;
+        bool bUpdatedAny = false;
         for (i = 0; i < nCount; i++) {
-            if (pObject[i].uGenre)
+            if (!pObject[i].uGenre)
+                continue;
+            bool bExisting = false;
+            for (j = 0; j < m_nNumObjects; j++) {
+                if (m_pObjects[j].DataX == pObject[i].DataX && m_pObjects[j].DataY == pObject[i].DataY) {
+                    m_pObjects[j] = pObject[i];
+                    m_pObjects[j].m_posvs = 0;
+                    m_pObjects[j].m_dirvs = 0;
+                    m_pObjects[j].m_lastframe = 0;
+                    m_pObjects[j].m_vs_lastframe = 0;
+                    m_pObjects[j].m_ucdelay = 0;
+                    if (g_MouseOver.IsMoseHoverWndObj(this, j))
+                        g_MouseOver.CancelMouseHoverInfo();
+                    bExisting = true;
+                    bUpdatedAny = true;
+                    break;
+                }
+            }
+            if (!bExisting)
                 nValidCount++;
         }
         if (nValidCount) {
@@ -529,7 +548,16 @@ int KWndObjectMatrix::AddObject(KUiDraggedObject *pObject, int nCount) {
             if (pNewList) {
                 m_pObjects = pNewList;
                 for (i = 0; i < nCount; i++) {
-                    if (pObject[i].uGenre) {
+                    if (!pObject[i].uGenre)
+                        continue;
+                    bool bExisting = false;
+                    for (j = 0; j < m_nNumObjects; j++) {
+                        if (m_pObjects[j].DataX == pObject[i].DataX && m_pObjects[j].DataY == pObject[i].DataY) {
+                            bExisting = true;
+                            break;
+                        }
+                    }
+                    if (!bExisting) {
                         m_pObjects[m_nNumObjects] = pObject[i];
                         m_pObjects[m_nNumObjects].m_posvs = 0;
                         m_pObjects[m_nNumObjects].m_dirvs = 0;
@@ -540,6 +568,10 @@ int KWndObjectMatrix::AddObject(KUiDraggedObject *pObject, int nCount) {
                     }
                 }
             }
+            m_nPutPosX = NO_MATCHED_PUT_POS;
+            return true;
+        }
+        if (bUpdatedAny) {
             m_nPutPosX = NO_MATCHED_PUT_POS;
             return true;
         }

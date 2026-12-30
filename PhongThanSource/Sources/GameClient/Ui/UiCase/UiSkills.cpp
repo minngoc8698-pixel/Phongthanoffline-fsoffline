@@ -118,7 +118,7 @@ void KUiFightSkillSubPage::LoadScheme(KIniFile *pIni, int nSubPageIndex) {
         if (nImageWidth < 36) {
             if (nLeft > 14)
                 nLeft -= 12;
-            nTop += 8;
+            nTop = 10 + i * 36;
             nImageWidth = 36;
             if (nImageHeight < 36)
                 nImageHeight = 36;
