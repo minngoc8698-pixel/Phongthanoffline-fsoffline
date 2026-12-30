@@ -3632,7 +3632,7 @@ void KProtocolProcess::s2cExtendTong(BYTE* pMsg)
 			sMsg.byPriority = 0;
 			sMsg.byParamSize = 0;
 
-			sprintf(sMsg.szMessage, "Th�nh l�p bang h�i th�t b�i");
+			sprintf(sMsg.szMessage, "Th\xb5nh l\xcbp bang h\xe9i th\xcat b\xb9i");
 			CoreDataChanged(GDCNI_SYSTEM_MESSAGE, (unsigned int)&sMsg, 0);
 
 			switch (pFail->m_btFailId)

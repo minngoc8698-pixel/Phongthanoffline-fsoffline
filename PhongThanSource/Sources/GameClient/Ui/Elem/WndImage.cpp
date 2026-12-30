@@ -158,7 +158,7 @@ int KWndImage::NextFrame() {
 //--------------------------------------------------------------------------
 void KWndImage::PaintWindow() {
     KWndWindow::PaintWindow();
-    if (g_pRepresentShell) {
+    if (g_pRepresentShell && (m_Image.szImage[0] || m_Image.uImage)) {
         m_Image.oPosition.nX = m_nAbsoluteLeft;
         m_Image.oPosition.nY = m_nAbsoluteTop;
         g_pRepresentShell->DrawPrimitives(1, &m_Image, RU_T_IMAGE, true);

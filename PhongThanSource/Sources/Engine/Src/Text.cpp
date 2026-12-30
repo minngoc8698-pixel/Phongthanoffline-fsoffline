@@ -170,6 +170,30 @@ int TIsCharacterNotAlowAtLineHead(const char* pCharacter)
 
 //获取本行的下个显示字符
 extern "C" ENGINE_API
+int TGetNextWordVisibleLen(const char* pBuffer, int nPos, int nCount)
+{
+	if (pBuffer == NULL || nPos < 0 || nPos >= nCount)
+		return 0;
+	int nWordLen = 0;
+	while (nPos < nCount)
+	{
+		unsigned char cCode = (unsigned char)pBuffer[nPos];
+		if (cCode == KTC_COLOR || cCode == KTC_BORDER_COLOR)
+			nPos += 4;
+		else if (cCode == KTC_COLOR_RESTORE || cCode == KTC_BORDER_RESTORE)
+			nPos += 1;
+		else if (cCode == KTC_ENTER || cCode == KTC_INLINE_PIC || cCode == KTC_SPACE || cCode == KTC_TAB || cCode == 0)
+			break;
+		else
+		{
+			nWordLen++;
+			nPos++;
+		}
+	}
+	return nWordLen;
+}
+
+extern "C" ENGINE_API
 const char* TGetSecondVisibleCharacterThisLine(const char* pCharacter, int nPos, int nLen)
 {
 	if (pCharacter && nLen > 0)
@@ -339,6 +363,7 @@ static	const KCtrlTable	s_CtrlTable[] =
 	{ "color",	5, KTC_COLOR		},
 	{ "bclr",	4, KTC_BORDER_COLOR	},
 	{ "pic",	3, KTC_INLINE_PIC	},
+	{ "c",		1, KTC_COLOR		},
 };
 
 //控制码的数目
@@ -566,7 +591,9 @@ static int TEncodeCtrl(int nCtrl, char* pParamBuffer, int nParamLen, char* pEnco
 	_ASSERT(pEncodedBuffer && (nParamLen == 0 || pParamBuffer != NULL));
 
 	int nEncodedSize = 0;
-	static char	Color[8];
+	static char	Color[32];
+	if (nParamLen >= (int)sizeof(Color))
+		nParamLen = (int)sizeof(Color) - 1;
 	static char	szPic[MAXPICTOKENLEN];
 
 	switch(nCtrl)
@@ -797,6 +824,12 @@ int	TGetEncodedTextLineCount(const char* pBuffer, int nCount, int nWrapCharaNum,
 			nPos++;
 		}
 
+		if (bNextLine == false && cCode == KTC_SPACE && fNumChars > 0 && nWrapCharaNum < 0x7fffffff)
+		{
+			int nNextWordLen = TGetNextWordVisibleLen(pBuffer, nPos, nCount);
+			if (nNextWordLen > 0 && nNextWordLen <= nWrapCharaNum && fNumChars + nNextWordLen > nWrapCharaNum)
+				bNextLine = true;
+		}
 		if (bNextLine == false && fNumChars && fNumChars + 3 >= nWrapCharaNum)
 		{
 			const char* pNext = TGetSecondVisibleCharacterThisLine(pBuffer, nPos, nCount);
@@ -948,6 +981,12 @@ int	TGetEncodedItemChatLineCount(const char* pBuffer, int nCount, int nWrapChara
 			nPos++;
 		}
 
+		if (bNextLine == false && cCode == KTC_SPACE && fNumChars > 0 && nWrapCharaNum < 0x7fffffff)
+		{
+			int nNextWordLen = TGetNextWordVisibleLen(pBuffer, nPos, nCount);
+			if (nNextWordLen > 0 && nNextWordLen <= nWrapCharaNum && fNumChars + nNextWordLen > nWrapCharaNum)
+				bNextLine = true;
+		}
 		if (bNextLine == false && fNumChars && fNumChars + 3 >= nWrapCharaNum)
 		{
 			const char* pNext = TGetSecondVisibleCharacterThisLine(pBuffer, nPos, nCount);
@@ -1094,6 +1133,12 @@ int TGetEncodeStringLineHeadPos(const char* pBuffer, int nCount, int nLine, int 
 			nPos++;
 		}
 
+		if (bNextLine == false && cCode == KTC_SPACE && fNumChars > 0 && nWrapCharaNum < 0x7fffffff)
+		{
+			int nNextWordLen = TGetNextWordVisibleLen(pBuffer, nPos, nCount);
+			if (nNextWordLen > 0 && nNextWordLen <= nWrapCharaNum && fNumChars + nNextWordLen > nWrapCharaNum)
+				bNextLine = true;
+		}
 		if (bNextLine == false && fNumChars && fNumChars + 3 >= nWrapCharaNum)
 		{
 			const char* pNext = TGetSecondVisibleCharacterThisLine(pBuffer, nPos, nCount);

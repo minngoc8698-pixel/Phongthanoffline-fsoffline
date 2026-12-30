@@ -186,7 +186,16 @@ int KTextProcess::GetSimplexText(int &nSimplexStartPos, KTP_CTRL& HeadCtrl, KTP_
 				TailCtrl.cCtrl = KTC_ENTER;
 				break;
 			}
-			else if (m_nCurrentLineLen && m_nCurrentLineLen + 3 >= m_nMaxLineLen)
+			else if (cCode == KTC_SPACE && m_fCurrentLineLen > 0)
+			{
+				int nNextWordLen = TGetNextWordVisibleLen((const char*)m_pBuffer, m_nReadPos, m_nCount);
+				if (nNextWordLen > 0 && nNextWordLen <= m_nMaxLineLen && m_fCurrentLineLen + nNextWordLen > m_nMaxLineLen)
+				{
+					TailCtrl.cCtrl = KTC_ENTER;
+					break;
+				}
+			}
+			if (m_nCurrentLineLen && m_nCurrentLineLen + 3 >= m_nMaxLineLen)
 			{
 				const char* pNext = TGetSecondVisibleCharacterThisLine((const char*)m_pBuffer, m_nReadPos, m_nCount);
 				if (pNext && TIsCharacterNotAlowAtLineHead(pNext))
@@ -866,7 +875,13 @@ void KTextProcess::GetCurLineHeight(int& nSpanLines, int& nHeight, int nFontSize
 			{
 				if (m_nCurrentLineLen >= m_nMaxLineLen)
 					break;
-				else if (m_nCurrentLineLen && m_nCurrentLineLen + 3 >= m_nMaxLineLen)
+				else if (cCode == KTC_SPACE && m_fCurrentLineLen > 0)
+				{
+					int nNextWordLen = TGetNextWordVisibleLen((const char*)m_pBuffer, m_nReadPos, m_nCount);
+					if (nNextWordLen > 0 && nNextWordLen <= m_nMaxLineLen && m_fCurrentLineLen + nNextWordLen > m_nMaxLineLen)
+						break;
+				}
+				if (m_nCurrentLineLen && m_nCurrentLineLen + 3 >= m_nMaxLineLen)
 				{
 					const char* pNext = TGetSecondVisibleCharacterThisLine((const char*)m_pBuffer, m_nReadPos, m_nCount);
 					if (pNext && TIsCharacterNotAlowAtLineHead(pNext))

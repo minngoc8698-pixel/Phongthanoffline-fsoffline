@@ -3192,6 +3192,15 @@ void	KSkill::DrawSkillIcon(int x, int y, int Width, int Height)
 	g_pRepresent->DrawPrimitives(1, &Shadow, RU_T_SHADOW , FALSE);*/
 }
 
+static const char* SkipSkillDisplayPrefix(const char* pszText)
+{
+	if (!pszText)
+		return "";
+	while (*pszText == '#' || *pszText == '$')
+		++pszText;
+	return pszText;
+}
+
 void	KSkill::GetDesc(unsigned long ulSkillId, unsigned long ulCurLevel, char * pszMsg, int nOwnerIndex,  bool bNextLevelDesc)
 {
 	
@@ -3260,7 +3269,7 @@ void	KSkill::GetDesc(unsigned long ulSkillId, unsigned long ulCurLevel, char * p
 	}
 	strcat (pszMsg, "\n<color=255,255,255>");	
 	
-	int nStrL = sprintf(szTemp, "%s", pTempSkill->m_szSkillDesc);
+	int nStrL = sprintf(szTemp, "%s", SkipSkillDisplayPrefix(pTempSkill->m_szSkillDesc));
 	int offset = 0, nL = 0;
 
 	while(szTemp[offset] != 0)
@@ -3316,13 +3325,23 @@ void	KSkill::GetDesc(unsigned long ulSkillId, unsigned long ulCurLevel, char * p
 			}
 		}
 
-		if(nL == 32 && (offset+7) <nStrL)
+		if(nL >= 32 && (offset+7) < nStrL && (nStrL + 7) < (int)sizeof(szTemp) - 1)
 		{
-			memmove(&szTemp[offset+7], &szTemp[offset], nStrL-offset+1);
-			memcpy(&szTemp[offset],"<enter>",7);
-			offset += 7;
+			int breakPos = offset;
+			for (int back = offset; back > offset - 20 && back > 0; --back)
+			{
+				if (szTemp[back] == ' ')
+				{
+					breakPos = back + 1;
+					break;
+				}
+			}
+			memmove(&szTemp[breakPos+7], &szTemp[breakPos], nStrL-breakPos+1);
+			memcpy(&szTemp[breakPos],"<enter>",7);
+			offset = breakPos + 7;
 			nStrL += 7;
 			nL = 0;
+			continue;
 		}
 		offset++;
 		nL++;
@@ -3345,7 +3364,7 @@ void	KSkill::GetDesc(unsigned long ulSkillId, unsigned long ulCurLevel, char * p
 		Ini.GetString("SkillAttrib", cbBuffer, "", szTemp, sizeof(szTemp));
 		if (szTemp[0])
 		{
-			strcat(pszMsg, szTemp);
+			strcat(pszMsg, SkipSkillDisplayPrefix(szTemp));
 			strcat (pszMsg, "\n\n");
 		}
 	}
@@ -3411,47 +3430,47 @@ void	KSkill::GetDesc(unsigned long ulSkillId, unsigned long ulCurLevel, char * p
 		{
 		case -2:
 			g_GameSetting.GetString("WeaponLimit", "F2", "", szTemp, sizeof(szTemp));
-			strcat(pszMsg, szTemp);
+			strcat(pszMsg, SkipSkillDisplayPrefix(szTemp));
 			break;
 		case -1:
 			g_GameSetting.GetString("WeaponLimit", "F1", "", szTemp, sizeof(szTemp));
-			strcat(pszMsg, szTemp);
+			strcat(pszMsg, SkipSkillDisplayPrefix(szTemp));
 			break;
 		case 0:
 			g_GameSetting.GetString("WeaponLimit", "0", "", szTemp, sizeof(szTemp));
-			strcat(pszMsg, szTemp);
+			strcat(pszMsg, SkipSkillDisplayPrefix(szTemp));
 			break;
 		case 1:
 			g_GameSetting.GetString("WeaponLimit", "1", "", szTemp, sizeof(szTemp));
-			strcat(pszMsg, szTemp);
+			strcat(pszMsg, SkipSkillDisplayPrefix(szTemp));
 			break;
 		case 2:
 			g_GameSetting.GetString("WeaponLimit", "2", "", szTemp, sizeof(szTemp));
-			strcat(pszMsg, szTemp);
+			strcat(pszMsg, SkipSkillDisplayPrefix(szTemp));
 			break;
 		case 3:
 			g_GameSetting.GetString("WeaponLimit", "3", "", szTemp, sizeof(szTemp));
-			strcat(pszMsg, szTemp);
+			strcat(pszMsg, SkipSkillDisplayPrefix(szTemp));
 			break;
 		case 4:
 			g_GameSetting.GetString("WeaponLimit", "4", "", szTemp, sizeof(szTemp));
-			strcat(pszMsg, szTemp);
+			strcat(pszMsg, SkipSkillDisplayPrefix(szTemp));
 			break;
 		case 5:
 			g_GameSetting.GetString("WeaponLimit", "5", "", szTemp, sizeof(szTemp));
-			strcat(pszMsg, szTemp);
+			strcat(pszMsg, SkipSkillDisplayPrefix(szTemp));
 			break;
 		case 101:
 			g_GameSetting.GetString("WeaponLimit", "101", "", szTemp, sizeof(szTemp));
-			strcat(pszMsg, szTemp);
+			strcat(pszMsg, SkipSkillDisplayPrefix(szTemp));
 			break;	
 		case 102:
 			g_GameSetting.GetString("WeaponLimit", "102", "", szTemp, sizeof(szTemp));
-			strcat(pszMsg, szTemp);
+			strcat(pszMsg, SkipSkillDisplayPrefix(szTemp));
 			break;
 		case 100:
 			g_GameSetting.GetString("WeaponLimit", "100", "", szTemp, sizeof(szTemp));
-			strcat(pszMsg, szTemp);
+			strcat(pszMsg, SkipSkillDisplayPrefix(szTemp));
 			break;
 		}
 		strcat(pszMsg, "\n");

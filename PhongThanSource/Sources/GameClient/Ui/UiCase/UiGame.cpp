@@ -321,18 +321,18 @@ void ProcessEmote(char *szDest, char *szDestChannel, int nEmoteIndex) {
 //TamLTM xem thong tin va tin tuc to doi nhap doi nguoi choi
 char g_ActionName[][32] =
         {
-                "T�n g�u",
-                "H�o h�u",
-                "Giao d�ch",
-                "Nh�p ��i",
-                "T� ��i",
+                "T\xb8n g\xc9u",
+                "H\xb6o h\xf7u",
+                "Giao d\xde""ch",
+                "Nh\xcbp \xae\xe9i",
+                "T\xe6 \xae\xe9i",
                 "Theo sau",
-                "Tin t�c",
-                "S� �en",
-                "Bang h�i",
-                "Xin nh�p bang",
-                "M�i nh�p bang",
-                "C�u s�t",
+                "Tin t\xf8""c",
+                "S\xe6 \xae""en",
+                "Bang h\xe9i",
+                "Xin nh\xcbp bang",
+                "M\xeai nh\xcbp bang",
+                "C\xf5u s\xb8t",
         };
 
 bool IsInBlackName(char *strName);

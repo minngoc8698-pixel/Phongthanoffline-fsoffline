@@ -315,31 +315,31 @@ int KUiStatus::WndProc(unsigned int uMsg, unsigned int uParam, int nParam) {
                 g_pCoreShell->OperationRequest(GOI_MASKFEATURE, 0, 0);
             else if (uParam == (unsigned int) (KWndWindow *) &m_UnlockBtn) {
                 if (g_pCoreShell->GetLockState())
-                    KUiGetString::OpenWindow(GSA_PW, "Nh�p m�t kh�u", "", this, 0, 0, 1, 16);
+                    KUiGetString::OpenWindow(GSA_PW, "Nh\xcbp m\xcbt kh\xc8u", "", this, 0, 0, 1, 16);
                 else
                     g_pCoreShell->OperationRequest(GOI_LOCKSTATE, 0, 0);
             } else if (m_nRemainPoint > 0) {
                 if (uParam == (unsigned int) (KWndWindow *) &m_AddStrength) {
                     if (GetKeyState(VK_CONTROL) & 0x8000)
-                        KUiGetString::OpenWindow(GSA_NORMAL, "Nh�p S� �i�m", "", this, UIITEM_WAIT_GETSTR,
+                        KUiGetString::OpenWindow(GSA_NORMAL, "Nh\xcbp S\xe8 \xaei\xd3m", "", this, UIITEM_WAIT_GETSTR,
                                                  m_nRemainPoint);
                     else
                         UseRemainPoint(0, 1);
                 } else if (uParam == (unsigned int) (KWndWindow *) &m_AddDexterity) {
                     if (GetKeyState(VK_CONTROL) & 0x8000)
-                        KUiGetString::OpenWindow(GSA_NORMAL, "Nh�p S� �i�m", "", this, UIITEM_WAIT_GETDEX,
+                        KUiGetString::OpenWindow(GSA_NORMAL, "Nh\xcbp S\xe8 \xaei\xd3m", "", this, UIITEM_WAIT_GETDEX,
                                                  m_nRemainPoint);
                     else
                         UseRemainPoint(1, 1);
                 } else if (uParam == (unsigned int) (KWndWindow *) &m_AddVitality) {
                     if (GetKeyState(VK_CONTROL) & 0x8000)
-                        KUiGetString::OpenWindow(GSA_NORMAL, "Nh�p S� �i�m", "", this, UIITEM_WAIT_GETVIT,
+                        KUiGetString::OpenWindow(GSA_NORMAL, "Nh\xcbp S\xe8 \xaei\xd3m", "", this, UIITEM_WAIT_GETVIT,
                                                  m_nRemainPoint);
                     else
                         UseRemainPoint(2, 1);
                 } else if (uParam == (unsigned int) (KWndWindow *) &m_AddEnergy) {
                     if (GetKeyState(VK_CONTROL) & 0x8000)
-                        KUiGetString::OpenWindow(GSA_NORMAL, "Nh�p S� �i�m", "", this, UIITEM_WAIT_GETENE,
+                        KUiGetString::OpenWindow(GSA_NORMAL, "Nh\xcbp S\xe8 \xaei\xd3m", "", this, UIITEM_WAIT_GETENE,
                                                  m_nRemainPoint);
                     else
                         UseRemainPoint(3, 1);

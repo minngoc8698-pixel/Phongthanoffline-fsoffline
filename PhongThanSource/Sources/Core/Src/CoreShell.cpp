@@ -599,22 +599,22 @@ case GDI_GAME_OBJ_DESC:
 				switch (Npc[nIndex].m_Series)
 				{
 					case series_metal:
-						strcpy(pInfo->StatusDesc, "H� Kim");
+						strcpy(pInfo->StatusDesc, "H\xd6 Kim");
 					break;
 					case series_wood:
-						strcpy(pInfo->StatusDesc, "H� M�c");
+						strcpy(pInfo->StatusDesc, "H\xd6 M\xe9""c");
 					break;
 					case series_water:
-						strcpy(pInfo->StatusDesc, "H� Th�y");
+						strcpy(pInfo->StatusDesc, "H\xd6 Th\xf1y");
 					break;
 					case series_fire:
-						strcpy(pInfo->StatusDesc, "H� H�a");
+						strcpy(pInfo->StatusDesc, "H\xd6 H\xe1""a");
 					break;
 					case series_earth:
-						strcpy(pInfo->StatusDesc, "H� Th�");
+						strcpy(pInfo->StatusDesc, "H\xd6 Th\xe6");
 					break;
 					default:
-						strcpy(pInfo->StatusDesc, "V� H�");
+						strcpy(pInfo->StatusDesc, "V\xab H\xd6");
 					break;
 				}
 			}
@@ -777,19 +777,19 @@ case GDI_GAME_OBJ_DESC:
 			switch(pNpc->m_Series)
 			{
 			case series_water:
-				strcpy(pInfo->StatusDesc, "H� Th�y");
+				strcpy(pInfo->StatusDesc, "H\xd6 Th\xf1y");
 				break;
 			case series_wood:
-				strcpy(pInfo->StatusDesc, "H� M�c");
+				strcpy(pInfo->StatusDesc, "H\xd6 M\xe9""c");
 				break;
 			case series_metal:
-				strcpy(pInfo->StatusDesc, "H� Kim");
+				strcpy(pInfo->StatusDesc, "H\xd6 Kim");
 				break;
 			case series_fire:
-				strcpy(pInfo->StatusDesc, "H� H�a");
+				strcpy(pInfo->StatusDesc, "H\xd6 H\xe1""a");
 				break;
 			case series_earth:
-				strcpy(pInfo->StatusDesc, "H� Th�");
+				strcpy(pInfo->StatusDesc, "H\xd6 Th\xe6");
 				break;
 			}
 

@@ -25,6 +25,9 @@ on:
         default: ''
         type: string
 
+permissions:
+  contents: write
+
 jobs:
   build-modern:
     runs-on: windows-2022
@@ -100,6 +103,8 @@ jobs:
           }
 
           $hashLines | Set-Content -LiteralPath (Join-Path $stage 'SHA256SUMS.txt') -Encoding UTF8
+          "commit=${{ github.sha }}`nref=${{ github.ref_name }}`nrun_id=${{ github.run_id }}" | Set-Content -LiteralPath (Join-Path $stage 'BUILD-INFO.txt') -Encoding UTF8
+          Compress-Archive -Path "$stage\*" -DestinationPath (Join-Path $PWD 'phongthan-modern-client.zip') -Force
           Write-Host "=== Built Binaries ==="
           $hashLines | ForEach-Object { Write-Host $_ }
 
@@ -110,6 +115,25 @@ jobs:
           path: artifacts-stage
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish latest build snapshot to ci-builds branch
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pub = Join-Path $env:RUNNER_TEMP 'ci-builds-pub'
+          if (Test-Path -LiteralPath $pub) { Remove-Item -LiteralPath $pub -Recurse -Force }
+          New-Item -ItemType Directory -Force -Path $pub | Out-Null
+          Copy-Item -LiteralPath (Join-Path $PWD 'phongthan-modern-client.zip') -Destination $pub -Force
+          Copy-Item -LiteralPath (Join-Path $PWD 'artifacts-stage\SHA256SUMS.txt') -Destination $pub -Force
+          Copy-Item -LiteralPath (Join-Path $PWD 'artifacts-stage\BUILD-INFO.txt') -Destination $pub -Force
+          Push-Location $pub
+          git init -b ci-builds
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -m "build: ${{ github.ref_name }} @ ${{ github.sha }} (run ${{ github.run_id }})"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push --force origin ci-builds
+          Pop-Location
 
       - name: Upload build logs
         if: always()

@@ -304,8 +304,7 @@ void UiPaint(int nGameLoop)
 	if (g_pCoreShell)
 		dwPing = g_pCoreShell->GetPing();
 
-    sprintf(Info,"FPS=%d LOOP=%d PING=%d", s_nFrameRate, nGameLoop, dwPing);
-	g_pRepresentShell->OutputText(12, Info, -1, 10, 20, 0xffffffff, 0);
+    // FPS/LOOP/PING overlay is gated under PHONGTHAN_SHOW_DEBUG_INFO below so it does not overlap the HP bar.
 
 	//g_pRepresentShell->OutputText(12, s_VersionInfo, -1, 2, 510, 0xffffffff, 0);
 		
@@ -755,7 +754,7 @@ int Player_Exp::GetToolTipInfo(char *szTip, int nMax) {
     int nLen = 0;
     if (KUiPlayerBar::GetExp(nFull, nCurrLevelExp, nCurrent) && szTip && nMax > 0) {
         char szBuffer[64];
-        nLen = sprintf(szBuffer, "Kinh nghi�m %d/%d", nCurrent, nFull);
+        nLen = sprintf(szBuffer, "Kinh nghi\xd6m %d/%d", nCurrent, nFull);
         if (nLen <= nMax)
             memcpy(szTip, szBuffer, nLen);
         else
