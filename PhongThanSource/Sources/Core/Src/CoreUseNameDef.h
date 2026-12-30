@@ -262,9 +262,9 @@
 #define		MSG_NPC_NOT_USE_SKILL_WEAPON	"V? kh? m? b?n ?ang s? d?ng kh?ng ph? h?p v?i lo?i v? c?ng m? b?n hi?n ?ang s? d?ng"
 #define		MSG_NPC_NOT_USE_SKILL_HORSE1	"V? c?ng m? b?n s? d?ng hi?n gi? kh?ng th? c??i ng?a"
 #define		MSG_NPC_NOT_USE_SKILL_HORSE2	"V? c?ng m? b?n s? d?ng hi?n gi? c?n ph?i c??i ng?a"
-#define		MSG_NPC_RENASCENCE_SOMEONE		"B?n b? %s h? tr?ng th??ng"
-#define		MSG_NPC_RENASCENCE				"B?n ?? b? tr?ng th??ng"
-#define		MSG_NPC_DEATH					"%s ?? ch?t !"
+#define		MSG_NPC_RENASCENCE_SOMEONE		"B\xb9n b\xde %s h\xb9 tr\xe4ng th\xad\xacng"
+#define		MSG_NPC_RENASCENCE				"B\xb9n \xae\xb7 b\xde tr\xe4ng th\xad\xacng"
+#define		MSG_NPC_DEATH					"%s \xae\xb7 ch\xd5t !"
 
 #define		MSG_OBJ_CANNOT_PICKUP			"B?n kh?ng th? l?y v?t ph?m c?a ng??i kh?c"
 #define		MSG_MONEY_CANNOT_PICKUP			"B?n kh?ng th? l?y ti?n c?a ng??i kh?c"

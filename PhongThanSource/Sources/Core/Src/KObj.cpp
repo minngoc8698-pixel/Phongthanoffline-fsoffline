@@ -320,17 +320,17 @@ void KObj::DrawInfo(int nFontSize)
 		nHeightOff = OBJ_SHOW_NAME_Y_OFF;
 		if (m_nMoneyNum < MONEY_FLOOR)
 		{
-			sprintf(szName,"%d l��ng",m_nMoneyNum);
+			sprintf(szName,"%d l\xad\xeeng",m_nMoneyNum);
 			g_pRepresent->OutputText(nFontSize, szName, KRF_ZERO_END, nMpsX - 12 * g_StrLen(szName) / 4, nMpsY, 0x00ffffff, 0, nHeightOff);
 		}
 		else if ((m_nMoneyNum % MONEY_FLOOR) == 0)
 		{
-			sprintf(szName,"%d v�n l��ng",m_nMoneyNum / MONEY_FLOOR);
+			sprintf(szName,"%d v\xb9n l\xad\xeeng",m_nMoneyNum / MONEY_FLOOR);
 			g_pRepresent->OutputText(nFontSize, szName, KRF_ZERO_END, nMpsX - 12 * g_StrLen(szName) / 4, nMpsY, 0x00ffffff, 0, nHeightOff);
 		}
 		else
 		{
-			sprintf(szName,"%d v�n %d l��ng",m_nMoneyNum / MONEY_FLOOR, m_nMoneyNum % MONEY_FLOOR);
+			sprintf(szName,"%d v\xb9n %d l\xad\xeeng",m_nMoneyNum / MONEY_FLOOR, m_nMoneyNum % MONEY_FLOOR);
 			g_pRepresent->OutputText(nFontSize, szName, KRF_ZERO_END, nMpsX - 12 * g_StrLen(szName) / 4, nMpsY, 0x00ffffff, 0, nHeightOff);
 		}
 

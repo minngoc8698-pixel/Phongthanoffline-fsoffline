@@ -672,7 +672,7 @@ case GDI_GAME_OBJ_DESC:
 			if (Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].m_SkillList.GetLevel(nLeftSkillId) > 0)
 			{
 				KSkill * pOrdinSkill = (KSkill *)g_SkillManager.GetSkill(nLeftSkillId, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].m_SkillList.GetCurrentLevel(nLeftSkillId));
-				if (pOrdinSkill->IsUseAR()) {
+				if (pOrdinSkill && pOrdinSkill->IsUseAR()) {
 					pInfo->nLeftAttack = pNpc->m_CurrentAttackRating;				//������
 					Player[CLIENT_PLAYER_INDEX].GetEchoAttack(&pInfo->nLeftAttack,0); //TamLTM Damage attack ho tro chinh xac
 				}
@@ -685,7 +685,7 @@ case GDI_GAME_OBJ_DESC:
 			if (Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].m_SkillList.GetLevel(nRightSkillId) > 0)
 			{
 				KSkill * pOrdinSkill = (KSkill *)g_SkillManager.GetSkill(nRightSkillId, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].m_SkillList.GetCurrentLevel(nRightSkillId));
-				if (pOrdinSkill->IsUseAR()) {
+				if (pOrdinSkill && pOrdinSkill->IsUseAR()) {
 					pInfo->nRightAttack = pNpc->m_CurrentAttackRating;				//������
 					Player[CLIENT_PLAYER_INDEX].GetEchoAttack(&pInfo->nRightAttack,1); //TamLTM Damage attack ho tro chinh xac
 				}
@@ -5038,10 +5038,14 @@ BOOL KCoreShell::GetSkillData(int nSkillId, int *nLevel)
 
 void KCoreShell::GetSkillName(int nSkillId, char* szSkillName)
 {
+	if (!szSkillName)
+		return;
+	szSkillName[0] = '\0';
 	if (nSkillId)
 	{
 		ISkill * pISkill = g_SkillManager.GetSkill(nSkillId, 1);
-		strcpy(szSkillName, pISkill->GetSkillName());
+		if (pISkill)
+			strcpy(szSkillName, pISkill->GetSkillName());
 	}
 }
 
