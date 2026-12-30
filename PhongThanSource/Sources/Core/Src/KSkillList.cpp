@@ -662,6 +662,29 @@ static BOOL PhongThanSkillUsesFightUiStyle(eSkillStyle eStyle)
 		eStyle == SKILL_SS_PhongThanProduce ||
 		eStyle == SKILL_SS_PhongThanAwaken;
 }
+static int PhongThanGetSkillUiOrderKey(int nSkillId)
+{
+	static const int kGiapSiOrder[16] = {
+		27, 28, 30, 32, 33, 36, 38, 40, 41,
+		29, 31, 34, 35, 37, 39, 42
+	};
+	static const int kDaoSiOrder[24] = {
+		 3,  7, 11, 15, 19, 23,
+		 4,  8, 12, 16, 20, 24,
+		 5,  9, 13, 17, 21, 25,
+		 6, 10, 14, 18, 22, 26
+	};
+	static const int kDiNhanOrder[9] = {
+		43, 44, 45, 46, 47, 48, 49, 50, 51
+	};
+	for (int i = 0; i < 16; ++i)
+		if (kGiapSiOrder[i] == nSkillId) return i;
+	for (int i = 0; i < 24; ++i)
+		if (kDaoSiOrder[i] == nSkillId) return i;
+	for (int i = 0; i < 9; ++i)
+		if (kDiNhanOrder[i] == nSkillId) return i;
+	return 1000 + nSkillId;
+}
 int	KSkillList::GetSkillSortList(KUiSkillData * pSkillList)
 {
 	//Ques
@@ -724,6 +747,18 @@ int	KSkillList::GetSkillSortList(KUiSkillData * pSkillList)
 				break;
 			}
 		}
+	}
+	for (int a = 1; a < nCount; ++a)
+	{
+		KUiSkillData key = pSkillList[a];
+		int keyOrder = PhongThanGetSkillUiOrderKey(key.uId);
+		int b = a - 1;
+		while (b >= 0 && PhongThanGetSkillUiOrderKey(pSkillList[b].uId) > keyOrder)
+		{
+			pSkillList[b + 1] = pSkillList[b];
+			--b;
+		}
+		pSkillList[b + 1] = key;
 	}
 	return nCount;
 }

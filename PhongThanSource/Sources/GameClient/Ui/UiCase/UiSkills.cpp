@@ -77,6 +77,10 @@ void KUiFightSkillSubPage::LoadScheme(KIniFile *pIni, int nSubPageIndex) {
 
     sprintf(Buff, "SkillPage_%d", nSubPageIndex);
     KWndPage::Init(pIni, Buff);
+    int nMainTop = 20;
+    pIni->GetInteger("Main", "Top", 20, &nMainTop);
+    int nPageSkillCount = FIGHT_SKILL_COUNT_PER_PAGE;
+    pIni->GetInteger(Buff, "SkillCount", FIGHT_SKILL_COUNT_PER_PAGE, &nPageSkillCount);
     for (int i = 0; i < FIGHT_SKILL_COUNT_PER_PAGE; i++) {
         int nLeft = 0;
         int nTop = 0;
@@ -114,14 +118,16 @@ void KUiFightSkillSubPage::LoadScheme(KIniFile *pIni, int nSubPageIndex) {
         m_SkillTextLayout[i].nNameOffsetY -= nImageTop;
         m_SkillTextLayout[i].nLevelOffsetX -= nImageLeft;
         m_SkillTextLayout[i].nLevelOffsetY -= nImageTop;
-        // DrawSkillIcon renders native 36x36 sprites unscaled; align compact single-column slots cleanly.
+        // DrawSkillIcon renders native 32x32 sprites unscaled; align compact single-column slots inside the frame.
         if (nImageWidth < 36) {
             if (nLeft > 14)
                 nLeft -= 12;
-            nTop = 10 + i * 36;
-            nImageWidth = 36;
-            if (nImageHeight < 36)
-                nImageHeight = 36;
+            int nBaseY = 5 - (nMainTop - 20);
+            int nPitch = (nPageSkillCount <= 6) ? 36 : 34;
+            nTop = nBaseY + i * nPitch;
+            nImageWidth = 34;
+            if (nImageHeight < 34)
+                nImageHeight = 34;
             if (m_SkillTextLayout[i].nNameOffsetX < 42)
                 m_SkillTextLayout[i].nNameOffsetX = 42;
             if (m_SkillTextLayout[i].nLevelOffsetX < 42)
@@ -296,10 +302,7 @@ void KUiFightSkillSub::UpdateRemainPoint(int nPoint) {
 //更新技能
 void KUiFightSkillSub::UpdateSkill(KUiSkillData *pSkill, int nIndex) {
     _ASSERT(pSkill);
-    int nPage = nIndex / FIGHT_SKILL_COUNT_PER_PAGE;
-    nIndex = nIndex % FIGHT_SKILL_COUNT_PER_PAGE;
-    _ASSERT(nPage >= 0 && nPage < FIGHT_SKILL_SUB_PAGE_COUNT);
-    m_SubPages[nPage].UpdateSkill(pSkill, nIndex);
+    UpdateData();
 }
 
 //更新数据

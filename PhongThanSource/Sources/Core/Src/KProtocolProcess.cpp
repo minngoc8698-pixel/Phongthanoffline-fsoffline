@@ -1107,7 +1107,15 @@ void KProtocolProcess::s2cSyncItem(BYTE* pMsg)
 	}
 
 	int nIndex = 0;
-	if (pItem->IsNew)
+	bool bNeedAdd = false;
+	int nOwnedListIdx = (pItem->ItemId != 0)
+		? Player[CLIENT_PLAYER_INDEX].m_ItemList.FindSame((DWORD)pItem->ItemId)
+		: 0;
+	if (nOwnedListIdx > 0 && nOwnedListIdx < MAX_PLAYER_ITEM)
+	{
+		nIndex = Player[CLIENT_PLAYER_INDEX].m_ItemList.m_Items[nOwnedListIdx].nIdx;
+	}
+	else if (pItem->IsNew)
 	{
 		nIndex = ItemSet.Add(
 			pItem->Genre,
@@ -1120,6 +1128,7 @@ void KProtocolProcess::s2cSyncItem(BYTE* pMsg)
 			pItem->GeneratorVersion,
 			pItem->RandomSeed,
 			pItem->TemplateRow);
+		bNeedAdd = true;
 	}
 	else
 	{
@@ -1168,7 +1177,7 @@ void KProtocolProcess::s2cSyncItem(BYTE* pMsg)
 	if(Item[nIndex].GetGenre()==item_equip && !Item[nIndex].ApplyUpgradeState(pItem->UpgradeLevel))
 	{
 		g_DebugLog("[PhongThanUpgrade] rejected item upgrade state=%d",pItem->UpgradeLevel);
-		if(pItem->IsNew)ItemSet.Remove(nIndex);
+		if(bNeedAdd)ItemSet.Remove(nIndex);
 		return;
 	}
 	Item[nIndex].m_CommonAttrib.nPhysicVal = pItem->PhysicalValue;
@@ -1179,10 +1188,13 @@ void KProtocolProcess::s2cSyncItem(BYTE* pMsg)
 	Item[nIndex].m_GeneratorParam.nVersion = pItem->GeneratorVersion;
 	Item[nIndex].m_GeneratorParam.nLuck = pItem->Luck;
 
-	if (pItem->IsNew)
+	if (bNeedAdd)
 	{
-		Player[CLIENT_PLAYER_INDEX].m_ItemList.Add(nIndex,
-			pItem->Container, pItem->SlotX, pItem->SlotY);
+		if (!Player[CLIENT_PLAYER_INDEX].m_ItemList.Add(nIndex,
+			pItem->Container, pItem->SlotX, pItem->SlotY))
+		{
+			ItemSet.Remove(nIndex);
+		}
 	}
 	else
 	{
