@@ -9,7 +9,8 @@ param(
     ),
     [int]$Jobs = 0,
     [switch]$Clean,
-    [switch]$KeepGoing
+    [switch]$KeepGoing,
+    [switch]$Asan
 )
 # Builds the VC6 projects (.dsp) with the Visual Studio 2022 Build Tools (MSVC v143, x86).
 # ASCII only. Reads each project's "Release" configuration from the .dsp (compiler/linker
@@ -144,6 +145,9 @@ $common = @('/nologo', '/c', '/EHsc', '/Zc:forScope-', '/Zc:wchar_t-', '/Zc:stri
     '/D_WINSOCKAPI_',
     # VC6-era classes declare operator delete(void*, size_t) next to placement new (error C2956)
     '/Zc:sizedDealloc-')
+if ($Asan) {
+    $common += @('/fsanitize=address', '/D_DISABLE_VECTOR_ANNOTATION', '/D_DISABLE_STRING_ANNOTATION')
+}
 
 function Convert-Cpp([string[]]$tokens, [string]$projDir) {
     $out = New-Object Collections.Generic.List[string]
@@ -194,6 +198,9 @@ function Build-Project([string]$name) {
     Set-Content -LiteralPath $log -Value "== $name $(Get-Date -Format s)" -Encoding UTF8
 
     $baseFlags = Convert-Cpp (Split-Args $p.Cpp) $p.Dir
+    if ($Asan -and $name -eq 'Common') {
+        $baseFlags = @($baseFlags | ForEach-Object { if ($_ -eq '/MT') { '/MD' } else { $_ } })
+    }
     # Bishop's headers already declare HMONITOR, so the DX9 ddraw.h must not redeclare it (C2011).
     # Core keeps _WIN32_WINNT 0x0400 (no HMONITOR in windef.h) and needs ddraw.h's own declaration.
     if ($name -eq 'Bishop') { $baseFlags = @($baseFlags) + '/DHMONITOR_DECLARED' }
@@ -339,4 +346,19 @@ foreach ($t in $Targets) {
 }
 $summary | Format-Table -AutoSize | Out-String | Write-Host
 if (@($summary | Where-Object { -not $_.Ok }).Count) { exit 1 }
+if ($Asan) {
+    $clDir = Split-Path -Parent (Get-Command cl.exe).Source
+    $asanDlls = @(
+        Get-ChildItem -Path $clDir -Filter 'clang_rt.asan*i386*.dll' -File -ErrorAction SilentlyContinue
+    )
+    if (-not $asanDlls.Count -and $env:VCToolsInstallDir) {
+        $asanDlls = @(
+            Get-ChildItem -Path (Join-Path $env:VCToolsInstallDir 'bin') -Filter 'clang_rt.asan*i386*.dll' -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 4
+        )
+    }
+    foreach ($dll in $asanDlls) {
+        Copy-Item -LiteralPath $dll.FullName -Destination (Join-Path $outRoot 'Client') -Force
+        Write-Host "ASan runtime staged: $($dll.FullName)" -ForegroundColor Yellow
+    }
+}
 exit 0

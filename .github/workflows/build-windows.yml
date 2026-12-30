@@ -24,6 +24,11 @@ on:
         required: false
         default: ''
         type: string
+      asan:
+        description: 'Build with MSVC x86 AddressSanitizer (/fsanitize=address) and stage ASan DLL + PDBs'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -51,6 +56,7 @@ jobs:
           $scope = '${{ inputs.scope }}'
           if (-not $scope) { $scope = 'client' }
           $custom = '${{ inputs.targets }}'.Trim()
+          $useAsan = ('${{ inputs.asan }}' -eq 'true')
 
           if ($custom) {
             $targetList = $custom.Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ }
@@ -69,17 +75,23 @@ jobs:
             )
           }
 
-          Write-Host "Building targets: $($targetList -join ', ')"
-          & .\PhongThanSource\Build\Build-Modern.ps1 -Clean -Targets $targetList
+          Write-Host "Building targets: $($targetList -join ', ') (ASan=$useAsan)"
+          $buildArgs = @{ Clean = $true; Targets = $targetList }
+          if ($useAsan) { $buildArgs['Asan'] = $true }
+          & .\PhongThanSource\Build\Build-Modern.ps1 @buildArgs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Stage artifacts and compute SHA-256 checksums
         run: |
           $ErrorActionPreference = 'Stop'
+          $useAsan = ('${{ inputs.asan }}' -eq 'true')
           $stage = Join-Path $PWD 'artifacts-stage'
+          $pdbStage = Join-Path $PWD 'pdb-stage'
           $clientStage = Join-Path $stage 'Client'
           $serverStage = Join-Path $stage 'Server'
-          New-Item -ItemType Directory -Force -Path $clientStage | Out-Null
+          $clientPdbStage = Join-Path $pdbStage 'Client'
+          $serverPdbStage = Join-Path $pdbStage 'Server'
+          New-Item -ItemType Directory -Force -Path $clientStage, $clientPdbStage | Out-Null
 
           $clientFiles = @('Game.exe', 'CoreClient.dll', 'Engine.dll', 'LuaLibDll.dll', 'Represent2.dll')
           $hashLines = New-Object Collections.Generic.List[string]
@@ -91,20 +103,43 @@ jobs:
               $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $src).Hash.ToLowerInvariant()
               $hashLines.Add("$h  Client/$f  ($($item.Length) bytes)")
             }
+            $pdbName = [IO.Path]::ChangeExtension($f, '.pdb')
+            $pdbSrc = Join-Path $PWD "PhongThanSource\OutputModern\Client\$pdbName"
+            if (Test-Path -LiteralPath $pdbSrc) {
+              Copy-Item -LiteralPath $pdbSrc -Destination $clientPdbStage -Force
+              if ($useAsan -and $f -ne 'LuaLibDll.dll') {
+                Copy-Item -LiteralPath $pdbSrc -Destination $clientStage -Force
+                $pItem = Get-Item -LiteralPath $pdbSrc
+                $ph = (Get-FileHash -Algorithm SHA256 -LiteralPath $pdbSrc).Hash.ToLowerInvariant()
+                $hashLines.Add("$ph  Client/$pdbName  ($($pItem.Length) bytes)")
+              }
+            }
+          }
+
+          if ($useAsan) {
+            Get-ChildItem -Path (Join-Path $PWD 'PhongThanSource\OutputModern\Client\clang_rt.asan*.dll') -File -ErrorAction SilentlyContinue | ForEach-Object {
+              Copy-Item -LiteralPath $_.FullName -Destination $clientStage -Force
+              $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant()
+              $hashLines.Add("$h  Client/$($_.Name)  ($($_.Length) bytes)")
+            }
           }
 
           if ('${{ inputs.scope }}' -eq 'all' -or '${{ inputs.targets }}' -match 'GameServer|CoreServer|Bishop|Goddess') {
-            New-Item -ItemType Directory -Force -Path $serverStage | Out-Null
+            New-Item -ItemType Directory -Force -Path $serverStage, $serverPdbStage | Out-Null
             Get-ChildItem -Path (Join-Path $PWD 'PhongThanSource\OutputModern\Server\*') -Include '*.exe','*.dll' -File | ForEach-Object {
               Copy-Item -LiteralPath $_.FullName -Destination $serverStage -Force
               $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant()
               $hashLines.Add("$h  Server/$($_.Name)  ($($_.Length) bytes)")
             }
+            Get-ChildItem -Path (Join-Path $PWD 'PhongThanSource\OutputModern\Server\*') -Include '*.pdb' -File | ForEach-Object {
+              Copy-Item -LiteralPath $_.FullName -Destination $serverPdbStage -Force
+            }
           }
 
           $hashLines | Set-Content -LiteralPath (Join-Path $stage 'SHA256SUMS.txt') -Encoding UTF8
-          "commit=${{ github.sha }}`nref=${{ github.ref_name }}`nrun_id=${{ github.run_id }}" | Set-Content -LiteralPath (Join-Path $stage 'BUILD-INFO.txt') -Encoding UTF8
+          "commit=${{ github.sha }}`nref=${{ github.ref_name }}`nrun_id=${{ github.run_id }}`nasan=$useAsan" | Set-Content -LiteralPath (Join-Path $stage 'BUILD-INFO.txt') -Encoding UTF8
           Compress-Archive -Path "$stage\*" -DestinationPath (Join-Path $PWD 'phongthan-modern-client.zip') -Force
+          Compress-Archive -Path "$pdbStage\*" -DestinationPath (Join-Path $PWD 'phongthan-modern-pdb.zip') -Force
           Write-Host "=== Built Binaries ==="
           $hashLines | ForEach-Object { Write-Host $_ }
 
@@ -123,6 +158,7 @@ jobs:
           if (Test-Path -LiteralPath $pub) { Remove-Item -LiteralPath $pub -Recurse -Force }
           New-Item -ItemType Directory -Force -Path $pub | Out-Null
           Copy-Item -LiteralPath (Join-Path $PWD 'phongthan-modern-client.zip') -Destination $pub -Force
+          Copy-Item -LiteralPath (Join-Path $PWD 'phongthan-modern-pdb.zip') -Destination $pub -Force
           Copy-Item -LiteralPath (Join-Path $PWD 'artifacts-stage\SHA256SUMS.txt') -Destination $pub -Force
           Copy-Item -LiteralPath (Join-Path $PWD 'artifacts-stage\BUILD-INFO.txt') -Destination $pub -Force
           Push-Location $pub
