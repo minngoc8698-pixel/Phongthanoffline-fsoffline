@@ -1274,6 +1274,47 @@ void KUiPlayerBar::OnDirectSendChannelMessage(DWORD nChannelID, BYTE cost, const
                                               int nLen)                //发送频道聊天到服务器
 {
     if (g_pCoreShell && nChannelID != -1 && Buffer && nLen > 0) {
+        if (KUiMsgCentrePad::IsLocalNearbyChannelID(nChannelID)) {
+            char szSenderName[32];
+            szSenderName[0] = 0;
+            if (m_szSelfName[0] != 0) {
+                strncpy(szSenderName, m_szSelfName, sizeof(szSenderName) - 1);
+                szSenderName[sizeof(szSenderName) - 1] = 0;
+            } else {
+                KUiPlayerBaseInfo Info;
+                memset(&Info, 0, sizeof(Info));
+                g_pCoreShell->GetGameData(GDI_PLAYER_BASE_INFO, (unsigned int) &Info, 0);
+                strncpy(szSenderName, Info.Name, sizeof(szSenderName) - 1);
+                szSenderName[sizeof(szSenderName) - 1] = 0;
+            }
+
+            if (szSenderName[0] != 0) {
+                BYTE btSomeFlag = 0;
+                if (g_pCoreShell->GetGameData(GDI_PLAYER_CURCAMP, NULL, NULL) == camp_event)
+                    btSomeFlag |= 0x01;
+                if (g_pCoreShell->TeamOperation(TEAM_OI_GD_FIGURE, 0, 0) == TEAM_CAPTAIN)
+                    btSomeFlag |= 0x02;
+                if (g_pCoreShell->TongOperation(GTOI_TONG_FIGURE, 0, 0) == enumTONG_FIGURE_MASTER)
+                    btSomeFlag |= 0x04;
+                if (g_pCoreShell->TongOperation(GTOI_TONG_VICEROY, 0, 0))
+                    btSomeFlag |= 0x08;
+
+                KUiMsgCentrePad::NewChannelMessageArrival(
+                        nChannelID, szSenderName, Buffer, (unsigned short) nLen,
+                        m_pItem.pItem, btSomeFlag);
+
+                KUiPlayerItem SelectPlayer;
+                int nKind = -1;
+                if (g_pCoreShell->FindSpecialNPC(szSenderName, &SelectPlayer, nKind) &&
+                    nKind == kind_player) {
+                    g_pCoreShell->ChatSpecialPlayer(&SelectPlayer, Buffer, (unsigned short) nLen);
+                }
+            }
+
+            m_pItem.Clear();
+            return;
+        }
+
         size_t chatsize = sizeof(CHAT_CHANNELCHAT_CMD) + nLen;
         size_t pckgsize = sizeof(tagExtendProtoHeader) + chatsize;
 

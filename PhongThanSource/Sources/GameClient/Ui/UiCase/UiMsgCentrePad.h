@@ -151,6 +151,9 @@ public:
 
     static void CloseSelfChannel(SelfChannel type);    //Í¬Ê±ÍË¶©
 
+    enum { LOCAL_NEARBY_CHANNEL_ID = 0x7FFF0001 };
+    static bool IsLocalNearbyChannelID(DWORD dwID) { return dwID == LOCAL_NEARBY_CHANNEL_ID; }
+
     static void QueryAllChannel();
 
     static void ReplaceChannelName(char *szDest, size_t nDestSize, char *szSrc);
@@ -259,6 +262,7 @@ private:
                         KRColor uColor, KRColor uBKColor, KRColor uBorderColor, WORD nPic, const char *pItem = 0);
 
     void SendQueryChannelID(int nChannelResourceIndex);
+    void EnsureLocalNearbyChannel();
 
     void SendChannelSubscribe(int nChannelIndex, bool b);
 
