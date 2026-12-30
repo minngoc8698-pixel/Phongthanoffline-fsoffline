@@ -153,7 +153,7 @@ KUiMsgCentrePad::KUiMsgCentrePad() {
     m_bSizeUp = false;
     m_bExpandWnd = false;
     m_bSizingWnd = false;
-    m_bShowShadow = false;
+    m_bShowShadow = true;
     m_nMinTopPos = 20;
     m_nMaxBottomPos = 500;
 
@@ -1538,6 +1538,7 @@ void KUiMsgCentrePad::LoadScheme(KIniFile *pIni) {
     m_MoveImg.Init(pIni, "MoveImg");
 
     m_BgShadowBtn.Init(pIni, "ShadowBtn");
+    m_BgShadowBtn.CheckButton(m_bShowShadow);
 
     m_SizeBtn.Init(pIni, "SizeBtn");
 
@@ -2238,47 +2239,19 @@ void KUiMsgCentrePad::PaintWindow() {
                 g_pRepresentShell->DrawPrimitives(1, &bg, RU_T_SHADOW, true);
             }*/
 
-        m_MessageChannel[0].GetMessageListBox()->GetAbsolutePos(&bg.oPosition.nX, &bg.oPosition.nY);
-        bg.Color.Color_dw = 0x16000000;
-        m_MessageChannel[0].GetMessageListBox()->GetSize(&bg.oEndPos.nX, &bg.oEndPos.nY);
-        bg.oEndPos.nX += bg.oPosition.nX;
-        bg.oEndPos.nY += bg.oPosition.nY;
+        bg.Color.Color_dw = 0x0e080b10;
+        bg.oPosition.nX = m_nAbsoluteLeft;
+        bg.oPosition.nY = m_nAbsoluteTop;
+        bg.oEndPos.nX = m_nAbsoluteLeft + m_Width;
+        bg.oEndPos.nY = m_nAbsoluteTop + m_Height;
         g_pRepresentShell->DrawPrimitives(1, &bg, RU_T_SHADOW, true);
-
-        m_MessageChannel[1].GetMessageListBox()->GetAbsolutePos(&bg.oPosition.nX, &bg.oPosition.nY);
-        bg.Color.Color_dw = 0x16000000;
-        m_MessageChannel[1].GetMessageListBox()->GetSize(&bg.oEndPos.nX, &bg.oEndPos.nY);
-        bg.oEndPos.nX += bg.oPosition.nX;
-        bg.oEndPos.nY += bg.oPosition.nY;
-        g_pRepresentShell->DrawPrimitives(1, &bg, RU_T_SHADOW, true);
-
-        m_MessageChannel[2].GetMessageListBox()->GetAbsolutePos(&bg.oPosition.nX, &bg.oPosition.nY);
-        bg.Color.Color_dw = 0x16000000;
-        m_MessageChannel[2].GetMessageListBox()->GetSize(&bg.oEndPos.nX, &bg.oEndPos.nY);
-        bg.oEndPos.nX += bg.oPosition.nX;
-        bg.oEndPos.nY += bg.oPosition.nY;
-        g_pRepresentShell->DrawPrimitives(1, &bg, RU_T_SHADOW, true);
-
-        m_MessageChannel[3].GetMessageListBox()->GetAbsolutePos(&bg.oPosition.nX, &bg.oPosition.nY);
-        bg.Color.Color_dw = 0x16000000;
-        m_MessageChannel[3].GetMessageListBox()->GetSize(&bg.oEndPos.nX, &bg.oEndPos.nY);
-        bg.oEndPos.nX += bg.oPosition.nX;
-        bg.oEndPos.nY += bg.oPosition.nY;
-        g_pRepresentShell->DrawPrimitives(1, &bg, RU_T_SHADOW, true);
-
-        m_MessageChannel[4].GetMessageListBox()->GetAbsolutePos(&bg.oPosition.nX, &bg.oPosition.nY);
-        bg.Color.Color_dw = 0x16000000;
-        m_MessageChannel[4].GetMessageListBox()->GetSize(&bg.oEndPos.nX, &bg.oEndPos.nY);
-        bg.oEndPos.nX += bg.oPosition.nX;
-        bg.oEndPos.nY += bg.oPosition.nY;
-        g_pRepresentShell->DrawPrimitives(1, &bg, RU_T_SHADOW, true);
-
-        m_MessageChannel[5].GetMessageListBox()->GetAbsolutePos(&bg.oPosition.nX, &bg.oPosition.nY);
-        bg.Color.Color_dw = 0x16000000;
-        m_MessageChannel[5].GetMessageListBox()->GetSize(&bg.oEndPos.nX, &bg.oEndPos.nY);
-        bg.oEndPos.nX += bg.oPosition.nX;
-        bg.oEndPos.nY += bg.oPosition.nY;
-        g_pRepresentShell->DrawPrimitives(1, &bg, RU_T_SHADOW, true);
+        KRURect border;
+        border.Color.Color_dw = 0x005A4D34;
+        border.oPosition.nX = m_nAbsoluteLeft;
+        border.oPosition.nY = m_nAbsoluteTop;
+        border.oEndPos.nX = m_nAbsoluteLeft + m_Width - 1;
+        border.oEndPos.nY = m_nAbsoluteTop + m_Height - 1;
+        g_pRepresentShell->DrawPrimitives(1, &border, RU_T_RECT, true);
 
         if (m_bShowShadow) {
             m_Sys.m_SysRoom.GetAbsolutePos(&bg.oPosition.nX, &bg.oPosition.nY);

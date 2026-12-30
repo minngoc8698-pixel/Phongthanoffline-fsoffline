@@ -1515,11 +1515,55 @@ void KUiChatCentre::UpdateInterface() {
 
 //»æÖÆ´°¿Ú
 void KUiChatCentre::PaintWindow() {
-    m_ListBgImage.oPosition.nX = m_nAbsoluteLeft + m_ListBgImgLeft;
-    m_ListBgImage.oPosition.nY = m_nAbsoluteTop + m_ListBgImgTop;
-    for (int i = 0; i < m_nNumVisibleLine; i++) {
-        g_pRepresentShell->DrawPrimitives(1, &m_ListBgImage, RU_T_IMAGE, true);
-        m_ListBgImage.oPosition.nY += m_nLineHeight;
+    if (g_pRepresentShell) {
+        if (!m_Image.szImage[0] && !m_ListBgImage.szImage[0]) {
+            int nW = m_Width > 124 ? m_Width : 124;
+            int nH = m_Height > 180 ? m_Height : 180;
+            int x1 = m_nAbsoluteLeft;
+            int y1 = m_nAbsoluteTop;
+            int x2 = x1 + nW;
+            int y2 = y1 + nH;
+
+            KRUShadow bg;
+            bg.Color.Color_dw = 0x050e1115;
+            bg.oPosition.nX = x1;
+            bg.oPosition.nY = y1;
+            bg.oEndPos.nX = x2;
+            bg.oEndPos.nY = y2;
+            g_pRepresentShell->DrawPrimitives(1, &bg, RU_T_SHADOW, true);
+
+            KRUShadow hdr;
+            hdr.Color.Color_dw = 0x03261f12;
+            hdr.oPosition.nX = x1 + 1;
+            hdr.oPosition.nY = y1 + 1;
+            hdr.oEndPos.nX = x2 - 1;
+            hdr.oEndPos.nY = y1 + 22;
+            g_pRepresentShell->DrawPrimitives(1, &hdr, RU_T_SHADOW, true);
+
+            KRURect border;
+            border.Color.Color_dw = 0x00A88D52;
+            border.oPosition.nX = x1;
+            border.oPosition.nY = y1;
+            border.oEndPos.nX = x2 - 1;
+            border.oEndPos.nY = y2 - 1;
+            g_pRepresentShell->DrawPrimitives(1, &border, RU_T_RECT, true);
+
+            border.Color.Color_dw = 0x00463B24;
+            border.oPosition.nX = x1 + 1;
+            border.oPosition.nY = y1 + 22;
+            border.oEndPos.nX = x2 - 2;
+            border.oEndPos.nY = y1 + 64;
+            g_pRepresentShell->DrawPrimitives(1, &border, RU_T_RECT, true);
+
+            g_pRepresentShell->OutputText(12, "B\xb9n b\xcc", -1, x1 + (nW - 36) / 2, y1 + 5, 0xFFFFE588, 0);
+        } else if (m_ListBgImage.szImage[0]) {
+            m_ListBgImage.oPosition.nX = m_nAbsoluteLeft + m_ListBgImgLeft;
+            m_ListBgImage.oPosition.nY = m_nAbsoluteTop + m_ListBgImgTop;
+            for (int i = 0; i < m_nNumVisibleLine; i++) {
+                g_pRepresentShell->DrawPrimitives(1, &m_ListBgImage, RU_T_IMAGE, true);
+                m_ListBgImage.oPosition.nY += m_nLineHeight;
+            }
+        }
     }
     KWndShowAnimate::PaintWindow();
 }

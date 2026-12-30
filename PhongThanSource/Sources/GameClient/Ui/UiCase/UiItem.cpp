@@ -33,8 +33,11 @@
 #include <crtdbg.h>
 #include "../UiSoundSetting.h"
 #include "../../../core/src/ItemActionDiag.h"
+#include "../../../Represent/iRepresent/iRepresentShell.h"
+#include "../../../Represent/iRepresent/KRepresentUnit.h"
 
 extern iCoreShell *g_pCoreShell;
+extern iRepresentShell *g_pRepresentShell;
 extern bool PhongThanVngComposePutInventoryItem(const KUiDraggedObject* item);
 
 #define SCHEME_INI    "UiItem.ini"
@@ -357,6 +360,19 @@ void KUiItem::UpdateItem(KUiObjAtRegion *pItem, int bAdd) {
 // -------------------------------------------------------------------------
 // 功能	: 载入界面方案
 // -------------------------------------------------------------------------
+void KUiItem::PaintWindow() {
+    if (g_pRepresentShell && m_Width > 24 && m_Height > 40) {
+        KRUShadow bg;
+        bg.Color.Color_dw = 0x040a0c0e;
+        bg.oPosition.nX = m_nAbsoluteLeft + 8;
+        bg.oPosition.nY = m_nAbsoluteTop + 26;
+        bg.oEndPos.nX = m_nAbsoluteLeft + m_Width - 8;
+        bg.oEndPos.nY = m_nAbsoluteTop + m_Height - 8;
+        g_pRepresentShell->DrawPrimitives(1, &bg, RU_T_SHADOW, true);
+    }
+    KWndShowAnimate::PaintWindow();
+}
+
 void KUiItem::LoadScheme(const char *pScheme) {
     char Buff[128];
     KIniFile Ini;

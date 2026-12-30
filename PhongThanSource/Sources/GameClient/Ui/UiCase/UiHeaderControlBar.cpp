@@ -105,6 +105,7 @@ void KUiHeaderControlBar::LoadScheme(const char *pScheme) {
             m_pSelf->m_AntiAddiction.Init(&Ini, "ImgAntiAddiction");
             m_pSelf->m_LevelText.Init(&Ini, "Txt_Level");
             m_pSelf->m_RankWorldText.Init(&Ini, "Txt_WorldSort");
+            m_pSelf->m_RankWorldText.Hide();
         }
     }
 }

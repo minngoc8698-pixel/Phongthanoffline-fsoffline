@@ -18,6 +18,7 @@
 #include "../UiSoundSetting.h"
 
 #include "../../../Represent/iRepresent/iRepresentShell.h"
+#include "../../../Represent/iRepresent/KRepresentUnit.h"
 
 extern iRepresentShell *g_pRepresentShell;
 
@@ -113,6 +114,19 @@ void KUiFightSkillSubPage::LoadScheme(KIniFile *pIni, int nSubPageIndex) {
         m_SkillTextLayout[i].nNameOffsetY -= nImageTop;
         m_SkillTextLayout[i].nLevelOffsetX -= nImageLeft;
         m_SkillTextLayout[i].nLevelOffsetY -= nImageTop;
+        // DrawSkillIcon renders native 36x36 sprites unscaled; align compact single-column slots cleanly.
+        if (nImageWidth < 36) {
+            if (nLeft > 14)
+                nLeft -= 12;
+            nTop += 8;
+            nImageWidth = 36;
+            if (nImageHeight < 36)
+                nImageHeight = 36;
+            if (m_SkillTextLayout[i].nNameOffsetX < 42)
+                m_SkillTextLayout[i].nNameOffsetX = 42;
+            if (m_SkillTextLayout[i].nLevelOffsetX < 42)
+                m_SkillTextLayout[i].nLevelOffsetX = 42;
+        }
         m_FightSkills[i].Init(pIni, Buff);
         m_FightSkills[i].SetPosition(nLeft + nImageLeft, nTop + nImageTop);
         m_FightSkills[i].SetSize(nImageWidth, nImageHeight);
@@ -462,6 +476,19 @@ void KUiSkills::UpdateSkill(KUiSkillData *pSkill, int nIndex) {
 //--------------------------------------------------------------------------
 //	功能：更新战斗技能升级点数
 //--------------------------------------------------------------------------
+void KUiSkills::PaintWindow() {
+    if (g_pRepresentShell && m_Width > 24 && m_Height > 40) {
+        KRUShadow bg;
+        bg.Color.Color_dw = 0x040a0c0e;
+        bg.oPosition.nX = m_nAbsoluteLeft + 10;
+        bg.oPosition.nY = m_nAbsoluteTop + 28;
+        bg.oEndPos.nX = m_nAbsoluteLeft + m_Width - 10;
+        bg.oEndPos.nY = m_nAbsoluteTop + m_Height - 10;
+        g_pRepresentShell->DrawPrimitives(1, &bg, RU_T_SHADOW, true);
+    }
+    KWndPageSet::PaintWindow();
+}
+
 void KUiSkills::UpdateFightRemainPoint(int nPoint) {
     m_FightSkillPad.UpdateRemainPoint(nPoint);
 }

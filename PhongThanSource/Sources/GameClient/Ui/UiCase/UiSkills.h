@@ -89,7 +89,8 @@ public:
     static void LoadScheme(const char *pScheme);        //载入界面方案
     static void UpdateSkill(KUiSkillData *pSkill, int nIndex);    //更新技能
 
-    void UpdateFightRemainPoint(int nPoint);                //更新战斗技能升级点数
+    void UpdateFightRemainPoint(int nPoint);
+    void PaintWindow();                //更新战斗技能升级点数
 
 private:
     KUiSkills() {}

@@ -53,6 +53,8 @@ private:
 
     void OnSetPrice(KUiDraggedObject *pItem);
 
+    void PaintWindow();
+
 private:
     static KUiItem *m_pSelf;
 private:

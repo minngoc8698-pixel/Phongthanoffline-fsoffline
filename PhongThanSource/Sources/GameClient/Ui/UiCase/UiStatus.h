@@ -45,6 +45,7 @@ public:
 
     void UpdateBaseData();                            //���»������ݣ������Ȳ��ױ����ݣ�
     void UpdateData();
+    void PaintWindow();
 
     void Breathe();
 

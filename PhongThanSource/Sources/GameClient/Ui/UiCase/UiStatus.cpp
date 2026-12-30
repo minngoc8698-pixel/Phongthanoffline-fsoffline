@@ -26,6 +26,7 @@
 #include "UiTradeConfirmWnd.h"
 #include "../../../core/src/GameDataDef.h"
 #include "../../../Represent/iRepresent/iRepresentShell.h"
+#include "../../../Represent/iRepresent/KRepresentUnit.h"
 
 extern iRepresentShell *g_pRepresentShell;
 
@@ -207,6 +208,7 @@ void KUiStatus::LoadScheme(class KIniFile *pIni) {
     m_StatusPageMain.Init(pIni, "StatusPage_Main");
     m_NormalStatusBg.Init(pIni, "ImgNormalStatusBG");
     m_StatusTab.Init(pIni, "StatusBtn");
+    m_StatusTab.Hide();
     m_NormalStatusBtn.Init(pIni, "BtnNormalStatus");
     m_JEvilStatusBtn.Init(pIni, "BtnJEvilStatus");
     m_Close.Init(pIni, "CloseBtn");
@@ -447,6 +449,19 @@ void KUiStatus::UpdateRuntimeInfo(KUiPlayerRuntimeInfo *pInfo) {
 //--------------------------------------------------------------------------
 //	���ܣ���������
 //--------------------------------------------------------------------------
+void KUiStatus::PaintWindow() {
+    if (g_pRepresentShell && m_Width > 24 && m_Height > 40) {
+        KRUShadow bg;
+        bg.Color.Color_dw = 0x040a0c0e;
+        bg.oPosition.nX = m_nAbsoluteLeft + 10;
+        bg.oPosition.nY = m_nAbsoluteTop + 28;
+        bg.oEndPos.nX = m_nAbsoluteLeft + m_Width - 10;
+        bg.oEndPos.nY = m_nAbsoluteTop + m_Height - 10;
+        g_pRepresentShell->DrawPrimitives(1, &bg, RU_T_SHADOW, true);
+    }
+    KWndShowAnimate::PaintWindow();
+}
+
 void KUiStatus::UpdateData() {
     UpdateBaseData();
 
