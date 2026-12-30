@@ -1903,10 +1903,10 @@ void KNpc::OnDeath()
 #ifdef _SERVER
         if (IsPlayer() && Npc[m_nLastDamageIdx].IsPlayer())
         {
-		char szMessageDeath[64];
+		char szMessageDeath[128];
 		if (m_nPlayerIdx > 0)
         {
-		sprintf(szMessageDeath,"B�n �� b?<color=yellow>%s<color> ��nh tr�ng th��ng !",Npc[m_nLastDamageIdx].Name);
+		sprintf(szMessageDeath,"B\xb9n \xae\xb7 b\xde <color=yellow>%s<color> \xae\xb8nh tr\xe4ng th\xad\xacng !",Npc[m_nLastDamageIdx].Name);
 		KPlayerChat::SendSystemInfo(1, m_nPlayerIdx, MESSAGE_SYSTEM_ANNOUCE_HEAD, szMessageDeath,strlen(szMessageDeath) );
 					if (Player[m_nPlayerIdx].m_cTeam.m_nFlag && Player[m_nPlayerIdx].m_cTeam.m_nID >= 0)
 					{
@@ -1917,7 +1917,7 @@ void KNpc::OnDeath()
 		}
 		if (Npc[m_nLastDamageIdx].m_nPlayerIdx > 0)
 		{
-		sprintf(szMessageDeath,"B�n �� ��nh tr�ng th��ng <color=yellow>%s<color>",Name);
+		sprintf(szMessageDeath,"B\xb9n \xae\xb7 \xae\xb8nh tr\xe4ng th\xad\xacng <color=yellow>%s<color>",Name);
 		KPlayerChat::SendSystemInfo(1, Npc[m_nLastDamageIdx].m_nPlayerIdx, MESSAGE_SYSTEM_ANNOUCE_HEAD, szMessageDeath, strlen(szMessageDeath) );
 		}
 		}
@@ -6544,7 +6544,7 @@ void KNpc::PaintPaceBar(int nPercent, int nPacePercent)
 	sprintf(Processing,"%d%s",CalCu,Phantram);
 	int	 nFontSize = 12;
 	g_pRepresent->OutputText(nFontSize, Processing, KRF_ZERO_END, RUIconImageR.oPosition.nX, RUIconImageR.oPosition.nY, dwColor, 0, 10);
-	strcpy(title,"�ang ti�n tr�nh...");
+	strcpy(title,"\xa7""ang ti\xd5n tr\xd7nh...");
 	RUIconImageR.oPosition.nX = nMpsX - 45;
 	RUIconImageR.oPosition.nY = nMpsY+75;
 	g_pRepresent->OutputText(nFontSize, title, KRF_ZERO_END, RUIconImageR.oPosition.nX, RUIconImageR.oPosition.nY, dwColor, 0, 10);
@@ -6567,7 +6567,7 @@ void KNpc::ShowPKNamePlayer(char* m_nNamePK)
 	DWORD dwColor = 0xff0000;
 	if (len != 0)
 	{
-		sprintf(Processing, "%s �ang c�u s�t ��i hi�p", m_nNamePK);
+		sprintf(Processing, "%s \xae""ang c\xf5u s\xb8t \xae\xb9i hi\xd6p", m_nNamePK);
 		int	 nFontSize = 12;
 
 		g_pRepresent->OutputText(nFontSize, Processing, KRF_ZERO_END, RUIconImageR.oPosition.nX, RUIconImageR.oPosition.nY, dwColor, 0, 10);
@@ -8147,7 +8147,7 @@ void KNpc::DeathPunish(int nMode, int nBelongPlayer)
 					int dobengiam = nPKValue*5;
 					Player[m_nPlayerIdx].m_ItemList.AutoDurationItem(dobengiam);
 					char ThongBaoDoBen[100];
-					sprintf(ThongBaoDoBen,"�� b�n to�n b?trang b?gi�m %d ph�n tr�m do b�n �ang c?%d �i�m PK trong ng��i",dobengiam,nPKValue);
+					sprintf(ThongBaoDoBen,"\xa7\xe9 b\xd2n to\xb5n b\xe9 trang b\xde gi\xb6m %d ph\xc7n tr\xa8m do b\xb9n \xae""ang c\xe3 %d \xaei\xd3m PK trong ng\xad\xeai",dobengiam,nPKValue);
 					KPlayerChat::SendSystemInfo(1,m_nPlayerIdx, MESSAGE_SYSTEM_ANNOUCE_HEAD,ThongBaoDoBen,strlen(ThongBaoDoBen) );
 
 			}

@@ -33,17 +33,17 @@ extern iCoreShell *g_pCoreShell;
 #define        MENU_SKILL8        0x34
 #define        MENU_SKILL9        0x36
 
-#define        NO_SETTINGS                    "Kh�ng thi�t l�p"
+#define        NO_SETTINGS                    "Kh\xabng thi\xd5t l\xcbp"
 #define        MAGIC_KEYNAME                "%s >= %d"
 #define        MOVEMPS_KEYNAME                "%d:%d/%d"
 #define        SAVE_SECTION                "AutoPlay"
 
 char szArray_SelRoom[][64] =
         {
-                "H�nh trang h�t ch� 1 �",
-                "H�nh trang h�t ch� 2 �",
-                "H�nh trang h�t ch� 4 �",
-                "H�nh trang h�t ch� 6 �",
+                "H\xb5nh trang h\xd5t ch\xe7 1 \xab",
+                "H\xb5nh trang h\xd5t ch\xe7 2 \xab",
+                "H\xb5nh trang h\xd5t ch\xe7 4 \xab",
+                "H\xb5nh trang h\xd5t ch\xe7 6 \xab",
         };
 
 KUiRecovery *KUiRecovery::m_pSelf = NULL;
@@ -679,9 +679,9 @@ void KUiRecovery::SendPassInventory() {
 
 char szArray_Pickkind[][64] =
         {
-                "T�t c� trang b�",
-                "Trang b� trang s�c",
-                "Trang b� thu�c t�nh",
+                "T\xcat c\xb6 trang b\xde",
+                "Trang b\xde trang s\xf8""c",
+                "Trang b\xde thu\xe9""c t\xddnh",
         };
 
 // char szArray_Equipmagic[MAX_AUTO_FILTERL][2][64] =
@@ -730,46 +730,46 @@ char szArray_Pickkind[][64] =
 
 char szArray_Equipmagic[MAX_AUTO_FILTERL][2][64] =
         {
-                "Sinh l�c(�)", "lifemax_v",
-                "N�i l�c(�)", "manamax_v",
-                "Th� l�c(�)", "staminamax_v",
-                "Ph�c h�i sinh l�c(�)", "lifereplenish_v",
-                "Ph�c h�i n�i l�c(�)", "manareplenish_v",
-                "Ph�c h�i th� l�c(�)", "staminareplenish_v",
-                "H�t sinh l�c(%)", "steallifeenhance_p",
-                "H�t n�i l�c(%)", "stealmanaenhance_p",
+                "Sinh l\xf9""c(\xae)", "lifemax_v",
+                "N\xe9i l\xf9""c(\xae)", "manamax_v",
+                "Th\xd3 l\xf9""c(\xae)", "staminamax_v",
+                "Ph\xf4""c h\xe5i sinh l\xf9""c(\xae)", "lifereplenish_v",
+                "Ph\xf4""c h\xe5i n\xe9i l\xf9""c(\xae)", "manareplenish_v",
+                "Ph\xf4""c h\xe5i th\xd3 l\xf9""c(\xae)", "staminareplenish_v",
+                "H\xf3t sinh l\xf9""c(%)", "steallifeenhance_p",
+                "H\xf3t n\xe9i l\xf9""c(%)", "stealmanaenhance_p",
                 // "H�t th� l�c(%)", 	"stealstaminaenhance_p",
-                "S�c m�nh(�)", "strength_v",
-                "Th�n ph�p(�)", "dexterity_v",
-                "Sinh kh�(�)", "vitality_v",
-                "N�i c�ng(�)", "energy_v",
-                "Ph�ng th� v�t l�(%)", "physicsres_p",
-                "Kh�ng ��c(%)", "poisonres_p",
-                "Kh�ng b�ng(%)", "coldres_p",
-                "Kh�ng h�a(%)", "fireres_p",
-                "Kh�ng l�i(%)", "lightingres_p",
-                "Kh�ng t�t c�(%)", "allres_p",
-                "T�c �� ch�y(%)", "fastwalkrun_p",
-                "T�c �� ��nh(%)", "attackspeed_v",
-                "Ph�n ��n c�n chi�n(�)", "meleedamagereturn_v",
-                "STVL ngo�i c�ng(�)", "addphysicsdamage_v",
-                "B�ng s�t ngo�i c�ng(�)", "addcolddamage_v",
-                "��c s�t ngo�i c�ng(�)", "addpoisondamage_v",
-                "STVL ngo�i c�ng(%)", "addphysicsdamage_p",
-                "Chuy�n h�a s�t th��ng th�nh n�i l�c(%)", "damage2addmana_p",
-                "May m�n(%)", "lucky_v",
-                "B� qua n� tr�nh(%)", "ignoredefense_p",
-                "�� ch�nh x�c(�)", "attackrating_v",
-                "STLV n�i c�ng(�)", "addphysicsmagic_v",
-                "B�ng s�t n�i c�ng(�)", "addcoldmagic_v",
-                "H�a s�t n�i c�ng(�)", "addfiremagic_v",
-                "L�i s�t n�i c�ng(�)", "addlightingmagic_v",
-                "��c s�t n�i c�ng(�)", "addpoisonmagic_v",
-                "Th�i gian l�m ch�m(%)", "freezetimereduce_p",
-                "Th�i gian tr�ng ��c(%)", "poisontimereduce_p",
-                "Th�i gian cho�ng(%)", "stuntimereduce_p",
-                "Th�i gian ph�c h�i(%)", "fasthitrecover_v",
-                "K� n�ng v�n c�(�)", "allskill_v",
+                "S\xf8""c m\xb9nh(\xae)", "strength_v",
+                "Th\xa9n ph\xb8p(\xae)", "dexterity_v",
+                "Sinh kh\xdd(\xae)", "vitality_v",
+                "N\xe9i c\xabng(\xae)", "energy_v",
+                "Ph\xdfng th\xf1 v\xcbt l\xfd(%)", "physicsres_p",
+                "Kh\xb8ng \xae\xe9""c(%)", "poisonres_p",
+                "Kh\xb8ng b\xa8ng(%)", "coldres_p",
+                "Kh\xb8ng h\xe1""a(%)", "fireres_p",
+                "Kh\xb8ng l\xabi(%)", "lightingres_p",
+                "Kh\xb8ng t\xcat c\xb6(%)", "allres_p",
+                "T\xe8""c \xae\xe9 ch\xb9y(%)", "fastwalkrun_p",
+                "T\xe8""c \xae\xe9 \xae\xb8nh(%)", "attackspeed_v",
+                "Ph\xb6n \xae\xdfn c\xcbn chi\xd5n(\xae)", "meleedamagereturn_v",
+                "STVL ngo\xb9i c\xabng(\xae)", "addphysicsdamage_v",
+                "B\xa8ng s\xb8t ngo\xb9i c\xabng(\xae)", "addcolddamage_v",
+                "\xa7\xe9""c s\xb8t ngo\xb9i c\xabng(\xae)", "addpoisondamage_v",
+                "STVL ngo\xb9i c\xabng(%)", "addphysicsdamage_p",
+                "Chuy\xd3n h\xe3""a s\xb8t th\xad\xacng th\xb5nh n\xe9i l\xf9""c(%)", "damage2addmana_p",
+                "May m\xben(%)", "lucky_v",
+                "B\xe1 qua n\xd0 tr\xb8nh(%)", "ignoredefense_p",
+                "\xa7\xe9 ch\xddnh x\xb8""c(\xae)", "attackrating_v",
+                "STLV n\xe9i c\xabng(\xae)", "addphysicsmagic_v",
+                "B\xa8ng s\xb8t n\xe9i c\xabng(\xae)", "addcoldmagic_v",
+                "H\xe1""a s\xb8t n\xe9i c\xabng(\xae)", "addfiremagic_v",
+                "L\xabi s\xb8t n\xe9i c\xabng(\xae)", "addlightingmagic_v",
+                "\xa7\xe9""c s\xb8t n\xe9i c\xabng(\xae)", "addpoisonmagic_v",
+                "Th\xeai gian l\xb5m ch\xcbm(%)", "freezetimereduce_p",
+                "Th\xeai gian tr\xf3ng \xae\xe9""c(%)", "poisontimereduce_p",
+                "Th\xeai gian cho\xb8ng(%)", "stuntimereduce_p",
+                "Th\xeai gian ph\xf4""c h\xe5i(%)", "fasthitrecover_v",
+                "K\xfc n\xa8ng v\xe8n c\xe3(\xae)", "allskill_v",
         };
 
 void KUiPick::Initialize() {
@@ -1197,17 +1197,17 @@ void KUiPick::SaveSetting(KIniFile *pFile) {
 char szArray_FightBack[][64] =
         {
                 NO_SETTINGS,
-                "Th� ��a ph�",
-                "��nh Tr�",
+                "Th\xe6 \xae\xde""a ph\xef",
+                "\xa7\xb8nh Tr\xb6",
         };
 
 char szArray_FightBoss[][64] =
         {
                 NO_SETTINGS,
-                "Tr�nh t�t c� Boss",
-                "Tr�nh Boss Xanh",
-                "Tr�nh Boss V�ng",
-                "Tr�nh Boss T�m",
+                "Tr\xb8nh t\xcat c\xb6 Boss",
+                "Tr\xb8nh Boss Xanh",
+                "Tr\xb8nh Boss V\xb5ng",
+                "Tr\xb8nh Boss T\xddm",
         };
 
 void KUiFight::Initialize() {
@@ -1926,11 +1926,11 @@ KUiPlayerItem *m_pNearbyPlayersList;
 char szArray_Team[][64] =
         {
                 NO_SETTINGS,
-                "T� nh�n t�t c� l�i m�i nh�m",
-                "Ch� nh�n nh�m c� trong danh s�ch",
-                "T� m�i nh�m t�t c�",
-                "T� m�i nh�m theo danh s�ch",
-                "T� ch�i v�o nh�m",
+                "T\xf9 nh\xcbn t\xcat c\xb6 l\xeai m\xeai nh\xe3m",
+                "Ch\xd8 nh\xcbn nh\xe3m c\xe3 trong danh s\xb8""ch",
+                "T\xf9 m\xeai nh\xe3m t\xcat c\xb6",
+                "T\xf9 m\xeai nh\xe3m theo danh s\xb8""ch",
+                "T\xf5 ch\xe8i v\xb5o nh\xe3m",
         };
 
 void KUiOther::Initialize() {

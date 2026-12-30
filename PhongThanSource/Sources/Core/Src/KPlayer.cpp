@@ -3899,47 +3899,47 @@ BOOL	KPlayer::ApplyUseItem(int nItemID, ItemPos SrcPos)
             case equip_horse:
                 DesPos.nPlace = pos_equip;
                 DesPos.nX = 10;
-                strcpy(sMsg.szMessage, "Mang ng�a ...");
+                strcpy(sMsg.szMessage, "Mang ng\xf9""a ...");
                 break;
             case equip_meleeweapon:
                 DesPos.nPlace = pos_equip;
                 DesPos.nX = 3;
-                strcpy(sMsg.szMessage, "Mang v� kh� c�n chi�n ...");
+                strcpy(sMsg.szMessage, "Mang v\xf2 kh\xdd c\xcbn chi\xd5n ...");
                 break;
             case equip_rangeweapon:
                 DesPos.nPlace = pos_equip;
                 DesPos.nX = 3;
-                strcpy(sMsg.szMessage, "Mang v� kh� t�m xa ...");
+                strcpy(sMsg.szMessage, "Mang v\xf2 kh\xdd t\xc7m xa ...");
                 break;
             case equip_armor:
                 DesPos.nPlace = pos_equip;
                 DesPos.nX = 1;
-                strcpy(sMsg.szMessage, "Mang y ph�c ...");
+                strcpy(sMsg.szMessage, "Mang y ph\xf4""c ...");
                 break;
             case equip_ring:
                 DesPos.nPlace = pos_equip;
                 DesPos.nX = 7;
-                strcpy(sMsg.szMessage, "Mang nh�n ...");
+                strcpy(sMsg.szMessage, "Mang nh\xc9n ...");
                 break;
             case equip_amulet:
                 DesPos.nPlace = pos_equip;
                 DesPos.nX = 6;
-                strcpy(sMsg.szMessage, "Mang d�y chuy�n ...");
+                strcpy(sMsg.szMessage, "Mang d\xa9y chuy\xd2n ...");
                 break;
             case equip_boots:
                 DesPos.nPlace = pos_equip;
                 DesPos.nX = 4;
-                strcpy(sMsg.szMessage, "Mang gi�y ...");
+                strcpy(sMsg.szMessage, "Mang gi\xb5y ...");
                 break;
             case equip_belt:
                 DesPos.nPlace = pos_equip;
                 DesPos.nX = 2;
-                strcpy(sMsg.szMessage, "Mang �ai l�ng ...");
+                strcpy(sMsg.szMessage, "Mang \xae""ai l\xadng ...");
                 break;
             case equip_helm:
                 DesPos.nPlace = pos_equip;
                 DesPos.nX = 0;
-                strcpy(sMsg.szMessage, "Mang m� ...");
+                strcpy(sMsg.szMessage, "Mang m\xf2 ...");
                 break;
             case equip_cuff:
                 DesPos.nPlace = pos_equip;
@@ -3949,7 +3949,7 @@ BOOL	KPlayer::ApplyUseItem(int nItemID, ItemPos SrcPos)
             case equip_pendant:
                 DesPos.nPlace = pos_equip;
                 DesPos.nX = 9;
-                strcpy(sMsg.szMessage, "Mang ng�c b�i ...");
+                strcpy(sMsg.szMessage, "Mang ng\xe4""c b\xe9i ...");
                 break;
         }
         if(DesPos.nPlace<0)
@@ -4676,7 +4676,7 @@ void	KPlayer::AddSkillPoint(BYTE* pProtocol)
 			if (pSkill->IsExp())
 			{
 				char szMsg[128];
-				sprintf(szMsg, "K� n�ng %s c�a b�n ch� c� th� th�ng c�p khi t�ch l�y �� kinh nghi�m", pSkill->GetSkillName());
+				sprintf(szMsg, "K\xfc n\xa8ng %s c\xf1""a b\xb9n ch\xd8 c\xe3 th\xd3 th\xa8ng c\xcap khi t\xdd""ch l\xf2y \xae\xf1 kinh nghi\xd6m", pSkill->GetSkillName());
 				KPlayerChat::SendSystemInfo(1, m_nPlayerIndex, MESSAGE_SYSTEM_ANNOUCE_SKILL, (char *) szMsg, strlen(szMsg) );
 				return;
 			}
@@ -4718,15 +4718,15 @@ void	KPlayer::AddSkillPoint(BYTE* pProtocol)
 							{
 								char szMsg[128];
 								if (pSkill->IsExp())
-									sprintf(szMsg, "Kh�ng th� s� d�ng �i�m k� n�ng �� th�ng c�p k� n�ng %s c�a b�n", pSkill->GetSkillName());
+									sprintf(szMsg, "Kh\xabng th\xd3 s\xf6 d\xf4ng \xaei\xd3m k\xfc n\xa8ng \xae\xd3 th\xa8ng c\xcap k\xfc n\xa8ng %s c\xf1""a b\xb9n", pSkill->GetSkillName());
 								else
-									sprintf(szMsg, "K� n�ng %s c�a B�n �� ��t c�p t�i �a, kh�ng c�n th�ng c�p th�m n�a.", pSkill->GetSkillName());
+									sprintf(szMsg, "K\xfc n\xa8ng %s c\xf1""a B\xb9n \xae\xb7 \xae\xb9t c\xcap t\xe8i \xae""a, kh\xabng c\xc7n th\xa8ng c\xcap th\xaam n\xf7""a.", pSkill->GetSkillName());
 								KPlayerChat::SendSystemInfo(1, m_nPlayerIndex, MESSAGE_SYSTEM_ANNOUCE_SKILL, (char *) szMsg, strlen(szMsg) );
 							}
 							else
 							{
 								char szMsg[128];
-								sprintf(szMsg, "K� n�ng %s c�a B�n ph�i ��t ��n c�p %d m�i c� th� th�ng c�p.", ((KSkill*)pSkill)->GetSkillName(), ((KSkill *)pSkill)->GetSkillReqLevel() -1 +  pAdd->Points + nSkillLevel);
+								sprintf(szMsg, "K\xfc n\xa8ng %s c\xf1""a B\xb9n ph\xb6i \xae\xb9t \xae\xd5n c\xcap %d m\xedi c\xe3 th\xd3 th\xa8ng c\xcap.", ((KSkill*)pSkill)->GetSkillName(), ((KSkill *)pSkill)->GetSkillReqLevel() -1 +  pAdd->Points + nSkillLevel);
 								KPlayerChat::SendSystemInfo(1, m_nPlayerIndex, MESSAGE_SYSTEM_ANNOUCE_SKILL, (char *) szMsg, strlen(szMsg) );
 							}
 
@@ -4819,15 +4819,15 @@ void	KPlayer::IncSkillLevel(int nSkillId, int nAddLevel)
 							{
 								char szMsg[128];
 								if (pSkill->IsExp())
-									sprintf(szMsg, "Kh�ng th� s� d�ng �i�m k� n�ng �� th�ng c�p k� n�ng %s c�a b�n", pSkill->GetSkillName());
+									sprintf(szMsg, "Kh\xabng th\xd3 s\xf6 d\xf4ng \xaei\xd3m k\xfc n\xa8ng \xae\xd3 th\xa8ng c\xcap k\xfc n\xa8ng %s c\xf1""a b\xb9n", pSkill->GetSkillName());
 								else
-									sprintf(szMsg, "K� n�ng %s c�a B�n �� ��t c�p t�i �a, kh�ng c�n th�ng c�p th�m n�a.", pSkill->GetSkillName());
+									sprintf(szMsg, "K\xfc n\xa8ng %s c\xf1""a B\xb9n \xae\xb7 \xae\xb9t c\xcap t\xe8i \xae""a, kh\xabng c\xc7n th\xa8ng c\xcap th\xaam n\xf7""a.", pSkill->GetSkillName());
 								KPlayerChat::SendSystemInfo(1, m_nPlayerIndex, MESSAGE_SYSTEM_ANNOUCE_SKILL, (char *) szMsg, strlen(szMsg) );
 							}
 							else
 							{
 								char szMsg[128];
-								sprintf(szMsg, "K� n�ng chi�n ��u c�a B�n ph�i ��t ��n c�p %d m�i c� th� th�ng c�p %s k� n�ng.", ((KSkill *)pSkill)->GetSkillReqLevel() -1 +  nAddLevel + nSkillLevel,  ((KSkill*)pSkill)->GetSkillName());
+								sprintf(szMsg, "K\xfc n\xa8ng chi\xd5n \xae\xcau c\xf1""a B\xb9n ph\xb6i \xae\xb9t \xae\xd5n c\xcap %d m\xedi c\xe3 th\xd3 th\xa8ng c\xcap %s k\xfc n\xa8ng.", ((KSkill *)pSkill)->GetSkillReqLevel() -1 +  nAddLevel + nSkillLevel,  ((KSkill*)pSkill)->GetSkillName());
 								KPlayerChat::SendSystemInfo(1, m_nPlayerIndex, MESSAGE_SYSTEM_ANNOUCE_SKILL, (char *) szMsg, strlen(szMsg) );
 							}
 
@@ -5650,7 +5650,7 @@ void	KPlayer::TradeDecision(BYTE* pProtocol)
 			if(pDecision->m_btFolkGame != 0 && pDecision->m_btFolkGame != 1)
 			{
 				char szMsg[128];
-				sprintf(szMsg, "B�n ch� c� th� nh�p v�o 0 ho�c 1, vui l�ng nh�p l�i");
+				sprintf(szMsg, "B\xb9n ch\xd8 c\xe3 th\xd3 nh\xcbp v\xb5o 0 ho\xc6""c 1, vui l\xdfng nh\xcbp l\xb9i");
 				KPlayerChat::SendSystemInfo(1, m_nPlayerIndex, MESSAGE_SYSTEM_ANNOUCE_HEAD, (char *) szMsg, strlen(szMsg) );
 				SyncTradeState(TRUE);
 				return;
@@ -5661,7 +5661,7 @@ void	KPlayer::TradeDecision(BYTE* pProtocol)
 				Player[m_cTrade.m_nTradeDest].m_cTrade.m_nTradeState = 1;
 
 				char szMsg[128];
-				sprintf(szMsg, "B�n �� ra s� %d, xin ch� ��i ph��ng ��i s�",this->m_cTrade.m_nTradeFolkId);
+				sprintf(szMsg, "B\xb9n \xae\xb7 ra s\xe8 %d, xin ch\xea \xae\xe8i ph\xad\xacng \xae\xe8i s\xe8",this->m_cTrade.m_nTradeFolkId);
 				KPlayerChat::SendSystemInfo(1, m_nPlayerIndex, MESSAGE_SYSTEM_ANNOUCE_HEAD, (char *) szMsg, strlen(szMsg) );
 
 				SyncTradeState(FALSE, TRUE);
@@ -5699,7 +5699,7 @@ void	KPlayer::TradeDecision(BYTE* pProtocol)
 				if(Player[m_cTrade.m_nTradeDest].m_cTrade.m_nTradeFolkId == -1)
 				{
 					char szMsg[128];
-					sprintf(szMsg, "��i ph��ng �ang ra s�, xin ��i m�t l�t");
+					sprintf(szMsg, "\xa7\xe8i ph\xad\xacng \xae""ang ra s\xe8, xin \xae\xeei m\xe9t l\xb8t");
 					KPlayerChat::SendSystemInfo(1, m_nPlayerIndex, MESSAGE_SYSTEM_ANNOUCE_HEAD, (char *) szMsg, strlen(szMsg) );
 					return;
 				}
@@ -5929,9 +5929,9 @@ void	KPlayer::TradeFolkGameDecision(BYTE btDecision)
 	if (btDecision == 0)	// ִ�н���
 	{
 		char szMsg[128];
-		sprintf(szMsg, "L�n ��u �� n�y b�n th�ng!");
+		sprintf(szMsg, "L\xc7n \xae\xcau \xae\xe6 n\xb5y b\xb9n th\xbeng!");
 		KPlayerChat::SendSystemInfo(1, m_nPlayerIndex, MESSAGE_SYSTEM_ANNOUCE_HEAD, (char *) szMsg, strlen(szMsg) );
-		sprintf(szMsg, "L�n ��u �� n�y b�n thua!");
+		sprintf(szMsg, "L\xc7n \xae\xcau \xae\xe6 n\xb5y b\xb9n thua!");
 		KPlayerChat::SendSystemInfo(1, nDestIdx, MESSAGE_SYSTEM_ANNOUCE_HEAD, (char *) szMsg, strlen(szMsg) );
 		this->Earn(nSM2 + nDM2);
 		Player[nDestIdx].Pay(nDM2);
@@ -5955,9 +5955,9 @@ void	KPlayer::TradeFolkGameDecision(BYTE btDecision)
 	else if (btDecision == 1)	// ִ�н���
 	{
 		char szMsg[128];
-		sprintf(szMsg, "L�n ��u �� n�y b�n thua!");
+		sprintf(szMsg, "L\xc7n \xae\xcau \xae\xe6 n\xb5y b\xb9n thua!");
 		KPlayerChat::SendSystemInfo(1, m_nPlayerIndex, MESSAGE_SYSTEM_ANNOUCE_HEAD, (char *) szMsg, strlen(szMsg) );
-		sprintf(szMsg, "L�n ��u �� n�y b�n th�ng!");
+		sprintf(szMsg, "L\xc7n \xae\xcau \xae\xe6 n\xb5y b\xb9n th\xbeng!");
 		KPlayerChat::SendSystemInfo(1, nDestIdx, MESSAGE_SYSTEM_ANNOUCE_HEAD, (char *) szMsg, strlen(szMsg) );
 
 		this->Pay(nSM2);
@@ -7015,7 +7015,7 @@ void	KPlayer::OnScriptAction(KPhongThanScriptAction * pMsg)
                         if (m_nLastNpcIndex)
                             TReplaceText(pQuest->Question, NPCNAME_KEY, Npc[m_nLastNpcIndex].Name);
                         TReplaceText(pQuest->Question, PLAYERNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].Name);
-                        TReplaceText(pQuest->Question, SEXNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].m_nSex? "C� n��ng":"Thi�u hi�p");
+                        TReplaceText(pQuest->Question, SEXNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].m_nSex? "C\xab n\xad\xacng":"Thi\xd5u hi\xd6p");
                         pQuest->QuestionLen = TEncodeText(pQuest->Question, strlen(pQuest->Question));
                     }
                         //����ϢΪ���ֱ�ʶ
@@ -7026,7 +7026,7 @@ void	KPlayer::OnScriptAction(KPhongThanScriptAction * pMsg)
                         if (m_nLastNpcIndex)
                             TReplaceText(pQuest->Question, NPCNAME_KEY, Npc[m_nLastNpcIndex].Name);
                         TReplaceText(pQuest->Question, PLAYERNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].Name);
-                        TReplaceText(pQuest->Question, SEXNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].m_nSex? "C� n��ng":"Thi�u hi�p");
+                        TReplaceText(pQuest->Question, SEXNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].m_nSex? "C\xab n\xad\xacng":"Thi\xd5u hi\xd6p");
 
                         pQuest->QuestionLen = TEncodeText(pQuest->Question, strlen(pQuest->Question));
 
@@ -7106,7 +7106,7 @@ void	KPlayer::OnScriptAction(KPhongThanScriptAction * pMsg)
                                 if (m_nLastNpcIndex)
                                     TReplaceText(pSpeakList[i].sInformation, NPCNAME_KEY, Npc[m_nLastNpcIndex].Name);
                                 TReplaceText(pSpeakList[i].sInformation, PLAYERNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].Name);
-                                TReplaceText(pSpeakList[i].sInformation, SEXNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].m_nSex? "C� n��ng":"Thi�u hi�p");
+                                TReplaceText(pSpeakList[i].sInformation, SEXNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].m_nSex? "C\xab n\xad\xacng":"Thi\xd5u hi\xd6p");
                             }
                             else
                             {
@@ -7114,7 +7114,7 @@ void	KPlayer::OnScriptAction(KPhongThanScriptAction * pMsg)
                                 if (m_nLastNpcIndex)
                                     TReplaceText(pSpeakList[i].sInformation, NPCNAME_KEY, Npc[m_nLastNpcIndex].Name);
                                 TReplaceText(pSpeakList[i].sInformation, PLAYERNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].Name);
-                                TReplaceText(pSpeakList[i].sInformation, SEXNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].m_nSex? "C� n��ng":"Thi�u hi�p");
+                                TReplaceText(pSpeakList[i].sInformation, SEXNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].m_nSex? "C\xab n\xad\xacng":"Thi\xd5u hi\xd6p");
                             }
 
                             if (i >= (pScriptAction->OptionCount - 1))
@@ -7134,7 +7134,7 @@ void	KPlayer::OnScriptAction(KPhongThanScriptAction * pMsg)
                                 if (m_nLastNpcIndex)
                                     TReplaceText(pSpeakList[i].sInformation, NPCNAME_KEY, Npc[m_nLastNpcIndex].Name);
                                 TReplaceText(pSpeakList[i].sInformation, PLAYERNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].Name);
-                                TReplaceText(pSpeakList[i].sInformation, SEXNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].m_nSex? "C� n��ng":"Thi�u hi�p");
+                                TReplaceText(pSpeakList[i].sInformation, SEXNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].m_nSex? "C\xab n\xad\xacng":"Thi\xd5u hi\xd6p");
                             }
                             else
                             {
@@ -7142,7 +7142,7 @@ void	KPlayer::OnScriptAction(KPhongThanScriptAction * pMsg)
                                 if (m_nLastNpcIndex)
                                     TReplaceText(pSpeakList[i].sInformation, NPCNAME_KEY, Npc[m_nLastNpcIndex].Name);
                                 TReplaceText(pSpeakList[i].sInformation, PLAYERNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].Name);
-                                TReplaceText(pSpeakList[i].sInformation, SEXNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].m_nSex? "C� n��ng":"Thi�u hi�p");
+                                TReplaceText(pSpeakList[i].sInformation, SEXNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].m_nSex? "C\xab n\xad\xacng":"Thi\xd5u hi\xd6p");
                             }
 
                             if (pScriptAction->NumberArgument == 1)
@@ -7206,7 +7206,7 @@ void	KPlayer::OnScriptAction(KPhongThanScriptAction * pMsg)
                             TReplaceText(Record.szContent, NPCNAME_KEY, Npc[m_nLastNpcIndex].Name);
 
                         TReplaceText(Record.szContent, PLAYERNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].Name);
-                        TReplaceText(Record.szContent, SEXNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].m_nSex? "C� n��ng":"Thi�u hi�p");
+                        TReplaceText(Record.szContent, SEXNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].m_nSex? "C\xab n\xad\xacng":"Thi\xd5u hi\xd6p");
                         Record.nContentLen = strlen(Record.szContent);
                         CoreDataChanged(pScriptAction->BooleanArgument?GDCNI_MISSION_NOTE:GDCNI_MISSION_RECORD, (unsigned long)&Record, 0);
                     }
@@ -9780,12 +9780,12 @@ void KPlayer::SetSavePw(char *szTask, BOOL bShow)
 	{
 		m_bLock = TRUE;
 		if(bShow)
-			this->SendSystemMessage(MESSAGE_SYSTEM_ANNOUCE_PROTECT, "Thay ��i m�t m� b�o v� th�nh c�ng!");
+			this->SendSystemMessage(MESSAGE_SYSTEM_ANNOUCE_PROTECT, "Thay \xae\xe6i m\xcbt m\xb7 b\xb6o v\xd6 th\xb5nh c\xabng!");
 	}
 	else
 	{
 		if(bShow)
-			this->SendSystemMessage(MESSAGE_SYSTEM_ANNOUCE_PROTECT, "M�t kh�a b�o v� �� ���c x�a b�! h�y thi�t l�p l�i m�t m� m�i!");
+			this->SendSystemMessage(MESSAGE_SYSTEM_ANNOUCE_PROTECT, "M\xcbt kh\xe3""a b\xb6o v\xd6 \xae\xb7 \xae\xad\xee""c x\xe3""a b\xe1! h\xb7y thi\xd5t l\xcbp l\xb9i m\xcbt m\xb7 m\xedi!");
 	}
 	this->SetLockState(m_bLock);
 }
@@ -9796,11 +9796,11 @@ BOOL KPlayer::CheckSavePw(const char *szTask)
 	if(strcmp(this->m_cTask.GetSaveStr(TASKVALUE_BASEDATA_PASSWORD),szTask)==0)
 	{
 		SetLockState(FALSE);
-		SendSystemMessage(MESSAGE_SYSTEM_ANNOUCE_PROTECT, "Gi�i m� kh�a b�o v� th�nh c�ng!");
+		SendSystemMessage(MESSAGE_SYSTEM_ANNOUCE_PROTECT, "Gi\xb6i m\xb7 kh\xe3""a b\xb6o v\xd6 th\xb5nh c\xabng!");
 		m_bOk = TRUE;
 	}
 	else
-		SendSystemMessage(MESSAGE_SYSTEM_ANNOUCE_PROTECT, "Gi�i m� kh�a b�o v� th�t b�i: m�t m� ki�m ch�ng kh�ng ch�nh x�c!");
+		SendSystemMessage(MESSAGE_SYSTEM_ANNOUCE_PROTECT, "Gi\xb6i m\xb7 kh\xe3""a b\xb6o v\xd6 th\xcat b\xb9i: m\xcbt m\xb7 ki\xd3m ch\xf8ng kh\xabng ch\xddnh x\xb8""c!");
 
 	return m_bOk;
 }

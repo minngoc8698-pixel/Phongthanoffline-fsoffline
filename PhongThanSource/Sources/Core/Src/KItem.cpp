@@ -965,7 +965,7 @@ void KItem::GetDesc(char* pszMsg, bool bShowPrice, bool bPriceScale, int nActive
 			sprintf(pszTemp2, "%d", Player[CLIENT_PLAYER_INDEX].m_BuyInfo.m_nMoneyUnit);
 		}
 		strcat(pszMsg, "\n");
-		strcpy(pszTemp, "Gi?c? ");
+		strcpy(pszTemp, "Gi\xb8 c\xb6: ");
 		strcat(pszMsg, pszTemp);
 
 		g_GameSetting.GetString("MoneyUnit", pszTemp2, "", pszTemp, sizeof(pszTemp));
@@ -990,7 +990,7 @@ void KItem::GetDesc(char* pszMsg, bool bShowPrice, bool bPriceScale, int nActive
 			{
 				time_t nowtime=m_CommonAttrib.LockItem.dwLockTime+1451581200;
 				struct tm * timeinfo = localtime(&nowtime);
-				strcpy(pszTemp, "<color=0,255,0>Thêi gian m?khãa: %H:%M:%S %d-%m-%Y<color>");
+				strcpy(pszTemp, "<color=0,255,0>Th\xeai gian m\xeb kh\xe3""a: %H:%M:%S %d-%m-%Y<color>");
 				strftime(pszTemp2, sizeof(pszTemp2), pszTemp, timeinfo);
 			}
 			break;
@@ -1086,7 +1086,7 @@ void KItem::GetDesc(char* pszMsg, bool bShowPrice, bool bPriceScale, int nActive
 			strcat(pszMsg, pszTemp);
 			strcat(pszMsg, "\n");
 			MagicTab.GetString(pszKeyName,"FIT_EQUIP","",pszTemp,sizeof(pszTemp));
-			strcat(pszMsg, "<color=255,219,74>Lo¹i trang b?c?th?kh¶m n¹m: ");
+			strcat(pszMsg, "<color=255,219,74>Lo\xb9i trang b\xde c\xe3 th\xd3 kh\xb6m n\xb9m: ");
 			strcat(pszMsg, pszTemp);
 			strcat(pszMsg, "<color=255,255,255>");
 			strcat(pszMsg, "\n");
@@ -1181,7 +1181,7 @@ void KItem::GetDesc(char* pszMsg, bool bShowPrice, bool bPriceScale, int nActive
 	{
 		time_t nowtime= m_CommonAttrib.nExpireTime+1451581200;
 		struct tm * timeinfo = localtime(&nowtime);
-		strcpy(pszTemp, "<color=255,90,0>Thêi h¹n s?dông: %H:%M:%S %d-%m-%Y<color>");
+		strcpy(pszTemp, "<color=255,90,0>Th\xeai h\xb9n s\xf6 d\xf4ng: %H:%M:%S %d-%m-%Y<color>");
 		strftime(pszTemp2, sizeof(pszTemp2), pszTemp, timeinfo);
 		strcat(pszMsg, "\n");
 		strcat(pszMsg,pszTemp2);
@@ -1192,7 +1192,7 @@ void KItem::GetDesc(char* pszMsg, bool bShowPrice, bool bPriceScale, int nActive
 	{
 		time_t nowtime = m_CommonAttrib.nExpirePoint+(KSG_GetCurSec()+1451581200);
 		struct tm * timeinfo = localtime(&nowtime);
-		strcpy(pszTemp, "<color=255,90,0>Thêi h¹n s?dông: %H:%M:%S %d-%m-%Y<color>");
+		strcpy(pszTemp, "<color=255,90,0>Th\xeai h\xb9n s\xf6 d\xf4ng: %H:%M:%S %d-%m-%Y<color>");
 		strftime(pszTemp2, sizeof(pszTemp2), pszTemp, timeinfo);
 		strcat(pszMsg, "\n");
 		strcat(pszMsg,pszTemp2);
@@ -1220,7 +1220,7 @@ void KItem::GetDesc(char* pszMsg, bool bShowPrice, bool bPriceScale, int nActive
 	// Scripts remain on the explicit use/action path.
 	if (m_CommonAttrib.nFortune)
 	{
-		sprintf(pszTemp2, "<color=255,255,0>Tr?s?tµi ph?binh gi¸p:<color> <color=0,255,0>%d<color>", m_CommonAttrib.nFortune);
+		sprintf(pszTemp2, "<color=255,255,0>Tr\xde s\xe8 t\xb5i ph\xf3 binh gi\xb8p:<color> <color=0,255,0>%d<color>", m_CommonAttrib.nFortune);
 
 		strcat(pszMsg, "\n");
 		strcat(pszMsg, pszTemp2);
@@ -1231,7 +1231,7 @@ void KItem::GetDesc(char* pszMsg, bool bShowPrice, bool bPriceScale, int nActive
 		m_CommonAttrib.nTradePrice)
 	{
 		strcat(pszMsg,"\n");
-		strcat(pszMsg, "<color=255,255,255>Gi?niªm yÕt: <color=255,255,0>");
+		strcat(pszMsg, "<color=255,255,255>Gi\xb8 ni\xaam y\xd5t: <color=255,255,0>");
 		if (m_CommonAttrib.nTradePrice < MONEY_FLOOR)
 			sprintf(pszTemp,"%d l­îng",m_CommonAttrib.nTradePrice);
 		else if ((m_CommonAttrib.nTradePrice % MONEY_FLOOR) == 0)

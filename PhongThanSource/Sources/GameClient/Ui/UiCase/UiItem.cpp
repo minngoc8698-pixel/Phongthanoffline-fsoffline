@@ -465,7 +465,7 @@ void KUiItem::OnClickItem(KUiDraggedObject *pItem, bool bDoImmed) {
                     Msg.byPriority = 0;
                     Msg.eType = SMT_NORMAL;
                     Msg.uReservedForUi = 0;
-                    strcpy(Msg.szMessage, "NhÊn gi?phÝm Shift ®ång thêi nhÊn chuét ph¶i lËp tøc b¸n ®­îc vËt phÈm!");
+                    strcpy(Msg.szMessage, "Nh\xcan gi\xf7 ph\xddm Shift \xae\xe5ng th\xeai nh\xcan chu\xe9t ph\xb6i l\xcbp t\xf8""c b\xb8n \xae\xad\xee""c v\xcbt ph\xc8m!");
                     KUiSysMsgCentre::AMessageArrival(&Msg, NULL);
                 }
             }

@@ -689,7 +689,7 @@ void KClientCallback::ChannelMessageArrival(DWORD nChannelID, char *szSendName, 
 
     if (!bSucc) {
         char szInfo[256];
-        int n = sprintf(szInfo, "Xin th?lçi! TÇn s?vÉn ch­a m? kh«ng th?chuyÓn tin tøc!");
+        int n = sprintf(szInfo, "Xin th\xf8 l\xe7i! T\xc7n s\xe8 v\xc9n ch\xad""a m\xeb, kh\xabng th\xd3 chuy\xd3n tin t\xf8""c!");
         KUiMsgCentrePad::SystemMessageArrival(szInfo, n);
         return;
     }
@@ -816,7 +816,7 @@ void KClientCallback::MSNMessageArrival(char *szSourceName, char *szSendName, co
 
     if (!bSucc) {
         char szInfo[256];
-        int n = sprintf(szInfo, "Xin th«ng c¶m, %s kh«ng ?trong V?L©m TruyÒn K? tin tøc kh«ng th?göi ®Õn!",
+        int n = sprintf(szInfo, "Xin th\xabng c\xb6m, %s kh\xabng \xeb trong V\xe2 L\xa9m Truy\xd2n K\xfa, tin t\xf8""c kh\xabng th\xd3 g\xf6i \xae\xd5n!",
                         szSendName);
         KUiMsgCentrePad::SystemMessageArrival(szInfo, n);
         return;
