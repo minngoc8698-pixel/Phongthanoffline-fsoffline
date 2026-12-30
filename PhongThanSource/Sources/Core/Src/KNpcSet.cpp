@@ -1504,12 +1504,20 @@ NPC_RELATION KNpcSet::GetRelation(int nId1, int nId2)
 		Npc[nId2].m_Kind != kind_player
 		)
 	{
-		return (NPC_RELATION)m_RelationTable
+		NPC_RELATION nRelation = (NPC_RELATION)m_RelationTable
 			[Npc[nId1].m_Kind]
 			[Npc[nId2].m_Kind]
 			[Npc[nId1].m_CurrentCamp]
 			[Npc[nId2].m_CurrentCamp];
-
+		if (nRelation == relation_enemy)
+		{
+			if ((Npc[nId1].m_Kind == kind_player &&
+				Npc[nId2].m_Kind == kind_normal && Npc[nId1].m_FightMode == enumFightNone) ||
+				(Npc[nId1].m_Kind == kind_normal &&
+				Npc[nId2].m_Kind == kind_player && Npc[nId2].m_FightMode == enumFightNone))
+				return relation_none;
+		}
+		return nRelation;
 	}
 	else
 	{

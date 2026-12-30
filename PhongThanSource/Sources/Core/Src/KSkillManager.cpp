@@ -50,7 +50,7 @@ BOOL KSkillManager::RepairSkillInfo(unsigned long ulSkillID)
 
 		g_OrdinSkillsSetting.GetInteger(nRow, "SkillStyle", -1, &nSkillStyle);
 		g_OrdinSkillsSetting.GetInteger(nRow, "MaxLevel", 20, &nSkillMaxLevel);
-		if (nSkillStyle < 0 || nSkillMaxLevel <= 0)
+		if (nSkillStyle < 0 || nSkillMaxLevel < 0)
 			return FALSE;
 
 		m_SkillInfo[ulSkillID - 1].m_nSkillStyle = nSkillStyle;
@@ -148,9 +148,11 @@ ISkill*	KSkillManager::InstanceSkill( unsigned long ulSkillID, unsigned long ulS
 
 	// Revalidate lazily.  This also repairs a skill entry if another legacy
 	// table loader overwrote SkillManager memory after initialisation.
+	// MaxLevel == 0 in Skills.txt marks fixed-level basic/NPC skills (e.g. 1, 2, 63, 64, 104, 118).
 	if (m_SkillInfo[ulSkillID - 1].m_nTabFileRowId <= 0 ||
 		m_SkillInfo[ulSkillID - 1].m_nSkillStyle < 0 ||
-		m_SkillInfo[ulSkillID - 1].m_ulMaxSkillLevel < ulSkillLevel)
+		(m_SkillInfo[ulSkillID - 1].m_ulMaxSkillLevel > 0 &&
+		 m_SkillInfo[ulSkillID - 1].m_ulMaxSkillLevel < ulSkillLevel))
 	{
 		if (!RepairSkillInfo(ulSkillID))
 			return NULL;
