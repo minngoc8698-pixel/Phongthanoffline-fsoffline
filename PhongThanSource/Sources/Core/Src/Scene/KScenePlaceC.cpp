@@ -550,22 +550,23 @@ void KScenePlaceC::ClosePlace()
 	ResetEvent(m_hSwitchLoadFinishedEvent);
 	ResetEvent(m_hLoadRegionEvent);	//这要放在修改m_FocusRegion之前，要不子线程就可能在两句代码执行之间退出结束了。
 
+	// Lock order: m_RegionListAdjustCritical -> m_ProcessCritical -> m_LoadCritical.
 	EnterCriticalSection(&m_RegionListAdjustCritical);
+	EnterCriticalSection(&m_ProcessCritical);
 	EnterCriticalSection(&m_LoadCritical);
 	m_nFirstToLoadIndex = -1;
+	m_szPlaceRootPath[0] = 0;
 	for (int i = 0; i < SPWP_NUM_REGIONS_IN_PROCESS_AREA; i++)
 		m_pInProcessAreaRegions[i] = NULL;
 	LeaveCriticalSection(&m_LoadCritical);
-	LeaveCriticalSection(&m_RegionListAdjustCritical);
 
-	EnterCriticalSection(&m_ProcessCritical);
 	ClearPreprocess(true);
 	for (i = 0; i < SPWP_MAX_NUM_REGIONS; i++)
 		m_RegionObjs[i].Clear();
 	LeaveCriticalSection(&m_ProcessCritical);
+	LeaveCriticalSection(&m_RegionListAdjustCritical);
 
 	m_nHLSpecialObjectBioIndex = SPWP_NO_HL_SPECAIL_OBJECT;
-	m_szPlaceRootPath[0] = 0;
 	m_szSceneName[0] = 0;
 	m_bPreprocessEvent = false;
 	m_bRenderGround = false;
@@ -1067,15 +1068,19 @@ void KScenePlaceC::LoadProcess()
 			if (m_FocusRegion.x == SPWP_FARAWAY_COORD)
 				break;
 			KScenePlaceRegionC*	pRegion = NULL;
+			char szPlaceRootPath[MAX_PATH] = { 0 };
 			EnterCriticalSection(&m_RegionListAdjustCritical);
-			if (m_nFirstToLoadIndex >= 0)
+			if (m_nFirstToLoadIndex >= 0 && m_szPlaceRootPath[0] != 0)
+			{
 				pRegion = m_pRegions[m_nFirstToLoadIndex];
+				strncpy(szPlaceRootPath, m_szPlaceRootPath, sizeof(szPlaceRootPath) - 1);
+				EnterCriticalSection(&m_LoadCritical);
+			}
 			LeaveCriticalSection(&m_RegionListAdjustCritical);
 
 			if (pRegion)
 			{
-				EnterCriticalSection(&m_LoadCritical);
-				pRegion->Load(m_szPlaceRootPath);
+				pRegion->Load(szPlaceRootPath);
 				LeaveCriticalSection(&m_LoadCritical);
 				ARegionLoaded(pRegion);
 			}
@@ -1469,6 +1474,7 @@ void KScenePlaceC::ChangeProcessArea()
 	rc.right  = rc.left + SPWP_PROCESS_RANGE * KScenePlaceRegionC::RWPP_AREGION_WIDTH;
 	rc.bottom = rc.top  + SPWP_PROCESS_RANGE * KScenePlaceRegionC::RWPP_AREGION_HEIGHT;
 
+	EnterCriticalSection(&m_RegionListAdjustCritical);
 	EnterCriticalSection(&m_ProcessCritical);
 	int h, v;
 	for (int i = 0; i < SPWP_NUM_REGIONS_IN_PROCESS_AREA; i++)
@@ -1481,7 +1487,6 @@ void KScenePlaceC::ChangeProcessArea()
 			m_pInProcessAreaRegions[i] = NULL;
 		}
 	}
-	EnterCriticalSection(&m_RegionListAdjustCritical);
 	int nNum;
 	if (m_nFirstToLoadIndex < 0)
 		nNum = SPWP_MAX_NUM_REGIONS;
@@ -1503,8 +1508,8 @@ void KScenePlaceC::ChangeProcessArea()
 		}
 	}
 
-	LeaveCriticalSection(&m_RegionListAdjustCritical);
 	LeaveCriticalSection(&m_ProcessCritical);
+	LeaveCriticalSection(&m_RegionListAdjustCritical);
 
 	if (m_nFirstToLoadIndex < 0 || m_nFirstToLoadIndex >= SPWP_PROCESS_PRERENDER_REGION_COUNTER_TRIGGER)
 	{
@@ -1856,6 +1861,11 @@ void KScenePlaceC::ARegionLoaded(KScenePlaceRegionC* pRegion)
 	int	h, v;
 
 	EnterCriticalSection(&m_RegionListAdjustCritical);
+	if (m_szPlaceRootPath[0] == 0 || m_nSceneId == SPWP_NO_SCENE)
+	{
+		LeaveCriticalSection(&m_RegionListAdjustCritical);
+		return;
+	}
 	int nCount;
 	if (m_nFirstToLoadIndex >= 0)		
 	{
@@ -1871,11 +1881,13 @@ void KScenePlaceC::ARegionLoaded(KScenePlaceRegionC* pRegion)
 	{
 		nCount = SPWP_MAX_NUM_REGIONS - 1;
 	}
+	EnterCriticalSection(&m_ProcessCritical);
 	for (h = 0; h < nCount; h++)
 	{
 		pRegion->SetNestRegion(m_pRegions[h]);
 		m_pRegions[h]->SetNestRegion(pRegion);
 	}
+	LeaveCriticalSection(&m_ProcessCritical);
 	LeaveCriticalSection(&m_RegionListAdjustCritical);
 	if (m_nFirstToLoadIndex < 0)
 		ResetEvent(m_hLoadRegionEvent);
@@ -1891,14 +1903,17 @@ void KScenePlaceC::ARegionLoaded(KScenePlaceRegionC* pRegion)
 	if (INSIDE_AREA(h, v, 1))
 	{
 		EnterCriticalSection(&m_ProcessCritical);
-		if (l_bPrerenderGround)
-			pImage = GetFreeGroundImage();
-//		_ASSERT(pImage);
-		pRegion->EnterProcessArea(pImage);
-		GET_IN_PROCESS_AREA_REGION(h, v) = pRegion;
+		if (m_szPlaceRootPath[0] != 0 && m_nSceneId != SPWP_NO_SCENE)
+		{
+			if (l_bPrerenderGround)
+				pImage = GetFreeGroundImage();
+//			_ASSERT(pImage);
+			pRegion->EnterProcessArea(pImage);
+			GET_IN_PROCESS_AREA_REGION(h, v) = pRegion;
 
-		if (nCount >= 8)
-			m_bPreprocessEvent = true;
+			if (nCount >= 8)
+				m_bPreprocessEvent = true;
+		}
 		LeaveCriticalSection(&m_ProcessCritical);
 	}
 

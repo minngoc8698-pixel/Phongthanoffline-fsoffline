@@ -6099,13 +6099,13 @@ int KNpc::PaintInfo(int nHeightOffset, int nFontSize, DWORD dwBorderColor)
 		{
 		    strcat(pszTemp, "(");
 			if (m_FreezeState.nTime)
-				strcat(pszTemp, "B¨ng");
+				strcat(pszTemp, "B\xa8ng");
 			if (m_PoisonState.nTime)
-				strcat(pszTemp, "§éc");
+				strcat(pszTemp, "\xa7\xe9""c");
 			if (m_StunState.nTime)
-				strcat(pszTemp, "Cho¸ng"); // loi font me gi roi` kaka, Met or moi
+				strcat(pszTemp, "Cho\xb8ng"); // loi font me gi roi` kaka, Met or moi
 			if (m_FrozenAction.nTime)
-				strcat(pszTemp, "§ãng B¨ng");
+				strcat(pszTemp, "\xa7\xe3ng B\xa8ng");
 			strcat(pszTemp, ")");
 		}
 		nXX = nMpsX - nFontSize * g_StrLen(pszTemp) / 4 + ((m_byFortuneRankLevel > 0 && m_byFortuneRankLevel <= MAX_ITEM_LEVEL) ? 40 : 0);
@@ -8274,14 +8274,14 @@ int		KNpc::DeathCalcPKValue(int nKiller)
 {
 //	g_DebugLog("DeathPunish 2"); // Check lai va fix loi debug PK / set Pk chien dau den do sat la bug - check lai
 	// ����
+	if (m_nCurPKPunishState == enumDEATH_MODE_PKBATTLE_PUNISH ||
+		m_nCurPKPunishState == enumDEATH_MODE_TOURNAMENTS_PUNISH)
+		return m_nCurPKPunishState;
+
 	if (nKiller <= 0 || nKiller >= MAX_NPC)
 		return enumDEATH_MODE_NPC_KILL;
 
 //	g_DebugLog(".m_nKillPeopleNumber %d, %d", Player[Npc[nKiller].m_nPlayerIdx].m_nKillPeopleNumber,nKiller);
-
-	if (m_nCurPKPunishState == enumDEATH_MODE_PKBATTLE_PUNISH ||
-		m_nCurPKPunishState == enumDEATH_MODE_TOURNAMENTS_PUNISH)
-		return m_nCurPKPunishState;
 
 	// ���֮�䣬�����???
 	if (this->m_Kind != kind_player || Npc[nKiller].m_Kind != kind_player || !m_FightMode)

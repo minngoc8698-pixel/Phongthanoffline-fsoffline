@@ -429,6 +429,8 @@ bool KScenePlaceRegionC::LoadGroundLayer(KPakFile* pDataFile, unsigned int uSize
 	pDataFile->Read(&Head, sizeof(KGroundFileHead));
 	if (Head.uNumGrunode)
 	{
+		if (Head.uObjectDataOffset <= sizeof(KGroundFileHead) || Head.uObjectDataOffset > uSize)
+			return false;
 		int nSize = Head.uObjectDataOffset - sizeof(KGroundFileHead);
 		m_GroundLayerData.pGrunodes = (KSPRCrunode*)malloc(nSize);
 		if (m_GroundLayerData.pGrunodes)
@@ -441,7 +443,11 @@ bool KScenePlaceRegionC::LoadGroundLayer(KPakFile* pDataFile, unsigned int uSize
 	}
 	if (Head.uNumObject)
 	{
+		if (uSize <= Head.uObjectDataOffset)
+			return false;
 		uSize -= Head.uObjectDataOffset;
+		if (Head.uNumObject > uSize / sizeof(KSPRCoverGroundObj))
+			return false;
 		m_GroundLayerData.pObjects = (KSPRCoverGroundObj*)malloc(uSize);
 		if (m_GroundLayerData.pObjects)
 		{
