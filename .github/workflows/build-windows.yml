@@ -143,3 +143,32 @@ jobs:
           path: PhongThanSource/Build/LogsModern
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: Publish failure log summary to ci-builds branch
+        if: failure()
+        run: |
+          $pub = Join-Path $env:RUNNER_TEMP 'ci-builds-err'
+          if (Test-Path -LiteralPath $pub) { Remove-Item -LiteralPath $pub -Recurse -Force }
+          New-Item -ItemType Directory -Force -Path $pub | Out-Null
+          $out = New-Object Collections.Generic.List[string]
+          $out.Add("commit=${{ github.sha }} run_id=${{ github.run_id }}")
+          $logDir = Join-Path $PWD 'PhongThanSource\Build\LogsModern'
+          if (Test-Path -LiteralPath $logDir) {
+            Get-ChildItem -Path $logDir -File | Sort-Object LastWriteTime | ForEach-Object {
+              $hits = Select-String -Path $_.FullName -Pattern 'error C|error LNK|fatal error|MSB\d+:|FAILED' -SimpleMatch:$false | Select-Object -First 80
+              if ($hits) {
+                $out.Add("=== $($_.Name) ===")
+                foreach ($h in $hits) { $out.Add($h.Line) }
+              }
+            }
+          }
+          $out | Set-Content -LiteralPath (Join-Path $pub 'BUILD-ERROR.txt') -Encoding UTF8
+          Push-Location $pub
+          git init -b ci-builds-error
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add .
+          git commit -m "build-error: ${{ github.ref_name }} @ ${{ github.sha }} (run ${{ github.run_id }})"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push --force origin ci-builds-error
+          Pop-Location
