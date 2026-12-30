@@ -3167,7 +3167,11 @@ void	KPlayer::LevelUp()
 				g_pServer->PackDataToClient(Player[g_Team[m_cTeam.m_nID].m_nMember[i]].m_nNetConnectIdx, (BYTE*)&sLevel, sizeof(PLAYER_TEAMMATE_LEVEL_SYNC));
 		}
 	}
+	// PV-028: Preserve m_ActionScriptID so a level-up triggered inside an NPC/quest script
+	// does not clobber the active dialog's script ID before Say() callbacks run.
+	DWORD dwPrevActionScriptId = Npc[m_nIndex].m_ActionScriptID;
 	ExecuteScript(LEVELUP_SCRIPT, NORMAL_FUNCTION_NAME, 0);
+	Npc[m_nIndex].m_ActionScriptID = dwPrevActionScriptId;
 	//TamLTM fix save data;
 	if (this->CanSave())
 	{
@@ -4611,7 +4615,10 @@ void	KPlayer::SetLevel(int nLevel)
 	g_pServer->PackDataToClient(m_nNetConnectIdx, (BYTE*)&sLevelUp, sizeof(PHONGTHAN_LEVEL_EVENT));
 
 	Npc[m_nIndex].m_Level = nLevel;
+	// PV-028: Preserve m_ActionScriptID when SetLevel() is called from Lua inside an active NPC/quest script.
+	DWORD dwPrevActionScriptId = Npc[m_nIndex].m_ActionScriptID;
 	this->ExecuteScript(LEVELUP_SCRIPT, NORMAL_FUNCTION_NAME, 0);
+	Npc[m_nIndex].m_ActionScriptID = dwPrevActionScriptId;
 }
 #endif
 

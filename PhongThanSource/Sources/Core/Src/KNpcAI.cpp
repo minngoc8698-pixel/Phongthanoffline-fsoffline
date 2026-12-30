@@ -803,7 +803,7 @@ void KNpcAI::ProcessPlayer()
 {
 #ifdef _SERVER
 	TriggerObjectTrap();
-	TriggerMapTrap();
+	// PV-032: KNpc::Activate() already calls CheckTrap(m_MapX, m_MapY) with cell coordinates every tick; TriggerMapTrap() passed pixel coordinates and cleared m_TrapScriptID.
 #else
 	int i = Npc[m_nIndex].m_nPeopleIdx;
 	if (i > 0)

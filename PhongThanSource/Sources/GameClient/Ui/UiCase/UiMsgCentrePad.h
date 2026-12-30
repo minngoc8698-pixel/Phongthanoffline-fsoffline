@@ -151,8 +151,10 @@ public:
 
     static void CloseSelfChannel(SelfChannel type);    //Í¬Ê±ÍË¶©
 
-    enum { LOCAL_NEARBY_CHANNEL_ID = 0x7FFF0001 };
+    enum { LOCAL_NEARBY_CHANNEL_ID = 0x7FFF0001, LOCAL_SYSTEM_CHANNEL_ID = 0x7FFF0002 };
     static bool IsLocalNearbyChannelID(DWORD dwID) { return dwID == LOCAL_NEARBY_CHANNEL_ID; }
+    static bool IsLocalSystemChannelID(DWORD dwID) { return dwID == LOCAL_SYSTEM_CHANNEL_ID; }
+    static void EnsureLocalSystemChannelActive();
 
     static void QueryAllChannel();
 
@@ -263,6 +265,7 @@ private:
 
     void SendQueryChannelID(int nChannelResourceIndex);
     void EnsureLocalNearbyChannel();
+    void EnsureLocalSystemChannel();
 
     void SendChannelSubscribe(int nChannelIndex, bool b);
 

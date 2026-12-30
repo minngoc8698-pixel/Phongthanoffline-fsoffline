@@ -471,7 +471,11 @@ void	KNpcRes::Draw(int nNpcIdx, int nDir, int nAllFrame, int nCurFrame, BOOL bIn
 
 					nGetFrame = m_cNpcImage[i].m_nTotalFrame;
 
-					nCurFrameNo = nCurDirNo * (nGetFrame / nGetDir) + (nGetFrame / nGetDir) * nCurFrame / nAllFrame;
+					int nFramesPerDir = nGetFrame / nGetDir;
+					int nPhase = (nFramesPerDir > 0) ? (nFramesPerDir * nCurFrame / nAllFrame) : 0;
+					if (nFramesPerDir > 0 && nPhase >= nFramesPerDir)
+						nPhase = nFramesPerDir - 1;
+					nCurFrameNo = nCurDirNo * nFramesPerDir + nPhase;
 					m_cNpcImage[i].SetCurFrame(nCurFrameNo);
 					nFirst = 1;
 				}
@@ -997,7 +1001,7 @@ BOOL KNpcRes::SetWeapon(const PHONGTHAN_VISUAL_PART& Visual)
 	for (i = MAX_BODY_PART_SECT * 2; i < MAX_BODY_PART_SECT * 3; ++i)
 		m_nPartPalette[i] = Visual.nPaletteId;
 
-	m_nAction = m_pcResNode->GetActNo(m_nDoing, m_WeaponVisual.nResourceId, m_bRideHorse);
+	m_nAction = ResolveActionNo(m_nDoing, m_bRideHorse);
 
 	char	szBuffer[80];
 	int		nFrame, nDir, nInterval, nCgX, nCgY, nPhiPhongResource;
@@ -1154,6 +1158,31 @@ BOOL KNpcRes::SetHorse(const PHONGTHAN_VISUAL_PART& Visual)
 //---------------------------------------------------------------------------
 //	���ܣ�	�趨��������
 //---------------------------------------------------------------------------
+int		KNpcRes::ResolveActionNo(int nDoing, BOOL bRideHorse)
+{
+	int nAction = m_pcResNode->GetActNo(nDoing, m_WeaponVisual.nResourceId, bRideHorse);
+	// A small number of original VNG rows reference a death SPR that is not
+	// present in any supplied VNG package.  Keep the authoritative table and
+	// files untouched; use another original action from the same NPC so the
+	// body never vanishes merely because that optional animation is absent.
+	// PV-026: Resolve the fallback before cache checks so SetRideHorse() and
+	// SetAction() agree on the same resolved action index.
+	if (m_nNpcKind == NPC_RES_NORMAL)
+	{
+		char szBuffer[80];
+		m_pcResNode->GetFileName(NORMAL_NPC_PART_NO, nAction, 0, "", szBuffer, sizeof(szBuffer));
+		if (!szBuffer[0] || !g_FileExists(szBuffer))
+		{
+			int nFallbackAction = m_pcResNode->GetActNo(cdo_hurt, m_WeaponVisual.nResourceId, bRideHorse);
+			m_pcResNode->GetFileName(NORMAL_NPC_PART_NO, nFallbackAction, 0, "", szBuffer, sizeof(szBuffer));
+			if (!szBuffer[0] || !g_FileExists(szBuffer))
+				nFallbackAction = m_pcResNode->GetActNo(cdo_stand, m_WeaponVisual.nResourceId, bRideHorse);
+			nAction = nFallbackAction;
+		}
+	}
+	return nAction;
+}
+
 BOOL	KNpcRes::SetAction(int nDoing)
 {
 	if (!m_pcResNode)
@@ -1164,8 +1193,7 @@ BOOL	KNpcRes::SetAction(int nDoing)
 	// mount or weapon can change the VNG action family while nDoing remains
 	// stand. In that case the old body can still be bound to *_sit.spr while
 	// the horse is already bound to *_rs0.spr.
-	const int nResolvedAction = m_pcResNode->GetActNo(
-		nDoing, m_WeaponVisual.nResourceId, m_bRideHorse);
+	const int nResolvedAction = ResolveActionNo(nDoing, m_bRideHorse);
 	if (m_nDoing == nDoing && m_nAction == nResolvedAction)
 		return TRUE;
 
@@ -1175,23 +1203,6 @@ BOOL	KNpcRes::SetAction(int nDoing)
 	int		i;
 	char	szBuffer[80];
 	int		nFrame, nDir, nInterval, nCgX, nCgY, nPhiPhongResource;
-
-	// A small number of original VNG rows reference a death SPR that is not
-	// present in any supplied VNG package.  Keep the authoritative table and
-	// files untouched; use another original action from the same NPC so the
-	// body never vanishes merely because that optional animation is absent.
-	if (m_nNpcKind == NPC_RES_NORMAL)
-	{
-		m_pcResNode->GetFileName(NORMAL_NPC_PART_NO, m_nAction, 0, "", szBuffer, sizeof(szBuffer));
-		if (!szBuffer[0] || !g_FileExists(szBuffer))
-		{
-			int nFallbackAction = m_pcResNode->GetActNo(cdo_hurt, m_WeaponVisual.nResourceId, m_bRideHorse);
-			m_pcResNode->GetFileName(NORMAL_NPC_PART_NO, nFallbackAction, 0, "", szBuffer, sizeof(szBuffer));
-			if (!szBuffer[0] || !g_FileExists(szBuffer))
-				nFallbackAction = m_pcResNode->GetActNo(cdo_stand, m_WeaponVisual.nResourceId, m_bRideHorse);
-			m_nAction = nFallbackAction;
-		}
-	}
 
 	if ( m_pcResNode->m_cShadowInfo.GetFile(m_nAction, &nFrame, &nDir, &nInterval, &nCgX, &nCgY, szBuffer) )
 	{
@@ -1316,8 +1327,7 @@ BOOL	KNpcRes::SetRideHorse(BOOL bRideHorse)
 {
 	if (!m_pcResNode)
 		return FALSE;
-	const int nResolvedAction = m_pcResNode->GetActNo(
-		m_nDoing, m_WeaponVisual.nResourceId, bRideHorse);
+	const int nResolvedAction = ResolveActionNo(m_nDoing, bRideHorse);
 	// Special (player) resources are also called from the per-frame update
 	// path. The resolved action is part of the cache key: the ride flag may
 	// already be true while a resource reload has left the body on *_sit.spr.

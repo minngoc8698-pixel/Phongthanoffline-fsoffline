@@ -667,7 +667,13 @@ int		KNpcResNode::GetActNo(int nDoing, int nEquipNo, BOOL bRideHorse)
 {
 	// ��ͨnpc Doing �� Action ��ͬ
 	if (m_nNpcKind == NPC_RES_NORMAL)
+	{
+		// PV-026: Phong Than 2 npc action table has 8 rows in GetPhongThanStyleColumn order
+		// (0=stand, 1=rest, 2=fightstand, 3=run, 4=attack, 5=hurt, 6=death, 7=offer).
+		if (m_cResInfo[NORMAL_NPC_PART_NO].m_nActionKind <= 8)
+			return GetPhongThanStyleColumn(nDoing);
 		return nDoing;
+	}
 
 	const int nStyle = GetPhongThanStyleColumn(nDoing);
 	const int nFallbackAction = GetPhongThanFallbackAction(nStyle, bRideHorse);

@@ -1745,7 +1745,7 @@ void KNpc::DoDeath(int nMode,int nAttacker) //Son fix exp party
 	m_ProcessAI	= 0;
 	m_ProcessState = 0;
 
-	m_Frames.nTotalFrame = m_DeathFrame;
+	m_Frames.nTotalFrame = m_DeathFrame > 0 ? m_DeathFrame : 1;
 	m_Frames.nCurrentFrame = 0;
 
 	m_Height = 0;
@@ -2429,7 +2429,9 @@ void KNpc::DoRevive()
             sprintf(Msg.szMessage, MSG_NPC_DEATH, Name);
             CoreDataChanged(GDCNI_SYSTEM_MESSAGE, (unsigned int)&Msg, NULL);
         }*/
-		m_Frames.nTotalFrame = m_DeathFrame;
+		// PV-026: Hold last death frame until the corpse/NPC is removed instead of looping.
+		m_Frames.nTotalFrame = m_DeathFrame > 0 ? m_DeathFrame : 1;
+		m_Frames.nCurrentFrame = m_Frames.nTotalFrame - 1;
 		m_ClientDoing = cdo_death;
 #endif
 	}

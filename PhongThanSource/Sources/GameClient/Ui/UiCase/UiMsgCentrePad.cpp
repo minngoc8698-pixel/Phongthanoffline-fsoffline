@@ -182,11 +182,38 @@ void KUiMsgCentrePad::SystemMessageArrival(const char *pMsgBuff, unsigned short 
     if (m_pSelf && pMsgBuff && nMsgLength > 0) {
         if (m_pSelf->m_nDefaultChannelResource >= 0 &&
             m_pSelf->m_nDefaultChannelResource < m_pSelf->m_nChannelsResource) {
-            m_pSelf->ChannelMessageArrival(m_pSelf->FindActivateChannelIndex(
-                                                   m_pSelf->m_ChannelsResource[m_pSelf->m_nDefaultChannelResource].cTitle),
-                                           m_pSelf->m_DefaultChannelSendName,
-                                           pMsgBuff, nMsgLength, &m_pSelf->m_Sys.m_SysRoom, false);
-            m_pSelf->m_Sys.ScrollBottom();
+            int nChIdx = m_pSelf->FindActivateChannelIndex(
+                m_pSelf->m_ChannelsResource[m_pSelf->m_nDefaultChannelResource].cTitle);
+            if (nChIdx < 0) {
+                m_pSelf->EnsureLocalSystemChannel();
+                nChIdx = m_pSelf->FindActivateChannelIndex(
+                    m_pSelf->m_ChannelsResource[m_pSelf->m_nDefaultChannelResource].cTitle);
+            }
+            int nSysW = 0, nSysH = 0;
+            m_pSelf->m_Sys.m_SysRoom.GetSize(&nSysW, &nSysH);
+            if (nSysW > 0 && nSysH > 0) {
+                m_pSelf->ChannelMessageArrival(nChIdx,
+                                               m_pSelf->m_DefaultChannelSendName,
+                                               pMsgBuff, nMsgLength, &m_pSelf->m_Sys.m_SysRoom, false);
+                m_pSelf->m_Sys.ScrollBottom();
+            } else {
+                // PV-030: When SysRoom is hidden (0x0 in UiMsgCentrePad.ini), route client system
+                // messages to the Public (All) and System chat tabs so they remain visible.
+                m_pSelf->ChannelMessageArrival(nChIdx,
+                                               m_pSelf->m_DefaultChannelSendName,
+                                               pMsgBuff, nMsgLength,
+                                               m_pSelf->m_MessageChannel[CHANNELTAB_PUBLIC].GetMessageListBox(), false);
+                if (m_pSelf->m_MessageChannel[m_pSelf->m_nCurChannelSel].GetScrollBar()->IsDraggingSlide() == false)
+                    m_pSelf->m_MessageChannel[CHANNELTAB_PUBLIC].GetScrollBar()->SetScrollPos(
+                            m_pSelf->m_MessageChannel[CHANNELTAB_PUBLIC].GetScrollBar()->GetMaxValue());
+                m_pSelf->ChannelMessageArrival(nChIdx,
+                                               m_pSelf->m_DefaultChannelSendName,
+                                               pMsgBuff, nMsgLength,
+                                               m_pSelf->m_MessageChannel[CHANNELTAB_SYSTEM].GetMessageListBox(), false);
+                if (m_pSelf->m_MessageChannel[m_pSelf->m_nCurChannelSel].GetScrollBar()->IsDraggingSlide() == false)
+                    m_pSelf->m_MessageChannel[CHANNELTAB_SYSTEM].GetScrollBar()->SetScrollPos(
+                            m_pSelf->m_MessageChannel[CHANNELTAB_SYSTEM].GetScrollBar()->GetMaxValue());
+            }
         }
     }
 }
@@ -670,7 +697,8 @@ void KUiMsgCentrePad::OpenChannel(char *channelName, DWORD nChannelID, BYTE cost
 
         if (nChannelIndex >= 0) {
             int nExisting = m_pSelf->FindActivateChannelIndex(m_pSelf->m_ChannelsResource[nChannelIndex].cTitle);
-            if (nExisting >= 0 && m_pSelf->m_pActivateChannel[nExisting].nChannelID == LOCAL_NEARBY_CHANNEL_ID) {
+            if (nExisting >= 0 && (m_pSelf->m_pActivateChannel[nExisting].nChannelID == LOCAL_NEARBY_CHANNEL_ID ||
+                                   m_pSelf->m_pActivateChannel[nExisting].nChannelID == LOCAL_SYSTEM_CHANNEL_ID)) {
                 m_pSelf->m_pActivateChannel[nExisting].nChannelID = nChannelID;
                 m_pSelf->m_pActivateChannel[nExisting].cost = cost;
                 m_pSelf->m_pActivateChannel[nExisting].bSubscribe = true;
@@ -703,6 +731,7 @@ void KUiMsgCentrePad::QueryAllChannel() {
             m_pSelf->SendQueryChannelID(n);
         }
         m_pSelf->EnsureLocalNearbyChannel();
+        m_pSelf->EnsureLocalSystemChannel();
     }
 }
 
@@ -1233,10 +1262,37 @@ void KUiMsgCentrePad::EnsureLocalNearbyChannel() {
     AddActivateChannel(Info);
 }
 
+void KUiMsgCentrePad::EnsureLocalSystemChannelActive() {
+    if (m_pSelf)
+        m_pSelf->EnsureLocalSystemChannel();
+}
+
+void KUiMsgCentrePad::EnsureLocalSystemChannel() {
+    char szSystem[] = "CH_SYSTEM";
+    int nResIdx = FindChannelResourceIndex(szSystem);
+    if (nResIdx < 0 && CH_SYSTEM < m_nChannelsResource)
+        nResIdx = CH_SYSTEM;
+    if (nResIdx < 0 || nResIdx >= m_nChannelsResource)
+        return;
+    if (m_ChannelsResource[nResIdx].cTitle[0] == 0)
+        return;
+    if (FindActivateChannelResourceIndex(m_ChannelsResource[nResIdx].cTitle) >= 0)
+        return;
+
+    KChannelActivateInfo Info;
+    memset(&Info, 0, sizeof(Info));
+    Info.nChannelID = LOCAL_SYSTEM_CHANNEL_ID;
+    Info.cost = 0;
+    Info.ResourceIndex = nResIdx;
+    Info.bSubscribe = true;
+    AddActivateChannel(Info);
+}
+
 void KUiMsgCentrePad::SendChannelSubscribe(int nChannelIndex, bool b) {
     if (nChannelIndex < 0 || nChannelIndex >= m_nActivateChannels)
         return;
-    if (m_pActivateChannel[nChannelIndex].nChannelID == LOCAL_NEARBY_CHANNEL_ID)
+    if (m_pActivateChannel[nChannelIndex].nChannelID == LOCAL_NEARBY_CHANNEL_ID ||
+        m_pActivateChannel[nChannelIndex].nChannelID == LOCAL_SYSTEM_CHANNEL_ID)
         return;
 
     char ProtocolBuffer[sizeof(tagExtendProtoHeader) + sizeof(PLAYERCOMM_SUBSCRIBE)];

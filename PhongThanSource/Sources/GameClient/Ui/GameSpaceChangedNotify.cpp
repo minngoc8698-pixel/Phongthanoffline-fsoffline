@@ -707,8 +707,19 @@ void KClientCallback::ChannelMessageArrival(DWORD nChannelID, char *szSendName, 
                     break;
                 }
             }
-            if (nIndex < 0)
-                return;
+            if (nIndex < 0) {
+                // PV-030: Offline relay does not assign GM channel IDs; ensure local CH_SYSTEM is active.
+                KUiMsgCentrePad::EnsureLocalSystemChannelActive();
+                nChannelDataCount = KUiMsgCentrePad::GetChannelCount();
+                for (int n = 0; n < nChannelDataCount; n++) {
+                    if (KUiMsgCentrePad::IsChannelType(n, KUiMsgCentrePad::ch_GM)) {
+                        nIndex = n;
+                        break;
+                    }
+                }
+                if (nIndex < 0)
+                    return;
+            }
 
             nChannelID = KUiMsgCentrePad::GetChannelID(nIndex);
             if (nChannelID == -1)

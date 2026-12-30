@@ -160,6 +160,7 @@ public:
 	int				GetPhiPhong(){return m_PhiPhongVisual.nResourceId;};
 	int				GetArmor(){return m_ArmorVisual.nResourceId;};
 	int				GetWeapon(){return m_WeaponVisual.nResourceId;};
+	int				ResolveActionNo(int nDoing, BOOL bRideHorse);
 	BOOL			SetRideHorse(BOOL bRideHorse);						// �趨�Ƿ�����
 	BOOL			IgnoreShowRes();
 	void			SetPos(int nNpcIdx, int x, int y, int z = 0, BOOL bFocus = FALSE, BOOL bMenu = FALSE);// �趨 npc λ��
