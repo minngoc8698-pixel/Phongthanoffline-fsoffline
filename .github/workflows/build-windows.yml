@@ -95,7 +95,7 @@ jobs:
 
           if ('${{ inputs.scope }}' -eq 'all' -or '${{ inputs.targets }}' -match 'GameServer|CoreServer|Bishop|Goddess') {
             New-Item -ItemType Directory -Force -Path $serverStage | Out-Null
-            Get-ChildItem -Path (Join-Path $PWD 'PhongThanSource\OutputModern\Server') -Include '*.exe','*.dll' -File | ForEach-Object {
+            Get-ChildItem -Path (Join-Path $PWD 'PhongThanSource\OutputModern\Server\*') -Include '*.exe','*.dll' -File | ForEach-Object {
               Copy-Item -LiteralPath $_.FullName -Destination $serverStage -Force
               $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant()
               $hashLines.Add("$h  Server/$($_.Name)  ($($_.Length) bytes)")
