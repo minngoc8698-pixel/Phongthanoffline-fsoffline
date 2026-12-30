@@ -1,0 +1,121 @@
+name: Build Phong Than (Windows MSVC x86)
+
+on:
+  push:
+    branches:
+      - main
+      - 'fix/**'
+      - 'feat/**'
+    paths:
+      - 'PhongThanSource/**'
+      - '.github/workflows/build-windows.yml'
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 'Build scope: client (fast) or all (client + server)'
+        required: true
+        default: 'client'
+        type: choice
+        options:
+          - client
+          - all
+      targets:
+        description: 'Optional comma-separated Build-Modern.ps1 targets (overrides scope)'
+        required: false
+        default: ''
+        type: string
+
+jobs:
+  build-modern:
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: powershell
+
+    steps:
+      - name: Sparse checkout PhongThanSource
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            PhongThanSource
+            .github
+          sparse-checkout-cone-mode: true
+
+      - name: Build selected targets with Build-Modern.ps1
+        id: build
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $scope = '${{ inputs.scope }}'
+          if (-not $scope) { $scope = 'client' }
+          $custom = '${{ inputs.targets }}'.Trim()
+
+          if ($custom) {
+            $targetList = $custom.Split(',') | ForEach-Object { $_.Trim() } | Where-Object { $_ }
+          } elseif ($scope -eq 'all') {
+            $targetList = @(
+              'LuaLibDll', 'Engine', 'Common', 'ExpandPackageStaticLib',
+              'FilterTextStatic', 'CoreServer', 'CoreClient', 'ExpandPackage',
+              'FilterText', 'Heaven', 'Rainbow', 'Represent2', 'Represent3',
+              'GameClient', 'AccountServer', 'PhongThanRelay', 'Bishop', 'Goddess',
+              'GameServer'
+            )
+          } else {
+            # Exact Modern client binaries shipped in moc1-goi-test/Client
+            $targetList = @(
+              'LuaLibDll', 'Engine', 'Common', 'CoreClient', 'Represent2', 'GameClient'
+            )
+          }
+
+          Write-Host "Building targets: $($targetList -join ', ')"
+          & .\PhongThanSource\Build\Build-Modern.ps1 -Clean -Targets $targetList
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Stage artifacts and compute SHA-256 checksums
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stage = Join-Path $PWD 'artifacts-stage'
+          $clientStage = Join-Path $stage 'Client'
+          $serverStage = Join-Path $stage 'Server'
+          New-Item -ItemType Directory -Force -Path $clientStage | Out-Null
+
+          $clientFiles = @('Game.exe', 'CoreClient.dll', 'Engine.dll', 'LuaLibDll.dll', 'Represent2.dll')
+          $hashLines = New-Object Collections.Generic.List[string]
+          foreach ($f in $clientFiles) {
+            $src = Join-Path $PWD "PhongThanSource\OutputModern\Client\$f"
+            if (Test-Path -LiteralPath $src) {
+              Copy-Item -LiteralPath $src -Destination $clientStage -Force
+              $item = Get-Item -LiteralPath $src
+              $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $src).Hash.ToLowerInvariant()
+              $hashLines.Add("$h  Client/$f  ($($item.Length) bytes)")
+            }
+          }
+
+          if ('${{ inputs.scope }}' -eq 'all' -or '${{ inputs.targets }}' -match 'GameServer|CoreServer|Bishop|Goddess') {
+            New-Item -ItemType Directory -Force -Path $serverStage | Out-Null
+            Get-ChildItem -Path (Join-Path $PWD 'PhongThanSource\OutputModern\Server') -Include '*.exe','*.dll' -File | ForEach-Object {
+              Copy-Item -LiteralPath $_.FullName -Destination $serverStage -Force
+              $h = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant()
+              $hashLines.Add("$h  Server/$($_.Name)  ($($_.Length) bytes)")
+            }
+          }
+
+          $hashLines | Set-Content -LiteralPath (Join-Path $stage 'SHA256SUMS.txt') -Encoding UTF8
+          Write-Host "=== Built Binaries ==="
+          $hashLines | ForEach-Object { Write-Host $_ }
+
+      - name: Upload built binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: phongthan-modern-binaries
+          path: artifacts-stage
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phongthan-build-logs
+          path: PhongThanSource/Build/LogsModern
+          if-no-files-found: ignore
+          retention-days: 14
