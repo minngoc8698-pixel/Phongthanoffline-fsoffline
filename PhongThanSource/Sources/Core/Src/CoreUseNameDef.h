@@ -11,13 +11,13 @@
 #define		PLAYERNAME_KEY					"<player>"
 #define		SEXNAME_KEY						"<sex>"
 
-#define 	STRANGER_UNITNAME 				"[Ng??i l?]"
+#define 	STRANGER_UNITNAME 				"[Ng\xad\xeai l\xb9]"
 #define 	FRIEND_INDEX					0
-#define 	FRIEND_UNITNAME 				"H?o h?u"
+#define 	FRIEND_UNITNAME 				"H\xb6o h\xf7u"
 #define 	ENEMY_INDEX						1
-#define 	ENEMY_UNITNAME	 				"C?u nh?n"
-#define 	ADDENEMY_UNITNAME	 			"C?u nh?n\n"
-#define		BLACKLIST_UNITNAME				"S? ?en"
+#define 	ENEMY_UNITNAME	 				"C\xf5u nh\xa9n"
+#define 	ADDENEMY_UNITNAME	 			"C\xf5u nh\xa9n\n"
+#define		BLACKLIST_UNITNAME				"S\xe6 \xae""en"
 #define		BLACKLIST_INDEX					2
 //---------------------------- npc res ???? ------------------------------
 #define		RES_INI_FILE_PATH				"\\settings\\npcres"
@@ -154,17 +154,17 @@
 
 #define		SUPPERSHOP_CARD_SCRIPT		"\\script\\cardshop\\card.lua" //TamLTM suppershop card
 
-#define		NORMAL_UNCLEAR_WORD			"Ch?a r?"
+#define		NORMAL_UNCLEAR_WORD			"Ch\xad""a r\xe2"
 #define		NORMAL_FUNCTION_NAME		"main"
 //---------------------------- ???????? ------------------------------
 // ????????????????????????????????32?????????? %d %s ????????????????????????
-#define		MSG_GET_EXP						"B?n nh?n ???c <color=green>%d <color>?i?m kinh nghi?m"
-#define		MSG_DEC_EXP						"B?n t?n th?t <color=green>%d <color>?i?m kinh nghi?m"
-#define		MSG_LEVEL_UP					"??ng c?p ??t %d c?p"
+#define		MSG_GET_EXP						"B\xb9n nh\xcbn \xae\xad\xee""c <color=green>%d <color>\xaei\xd3m kinh nghi\xd6m"
+#define		MSG_DEC_EXP						"B\xb9n t\xe6n th\xcat <color=green>%d <color>\xaei\xd3m kinh nghi\xd6m"
+#define		MSG_LEVEL_UP					"\xa7\xbcng c\xcap \xae\xb9t %d c\xcap"
 #define		MSG_LEADER_LEVEL_UP				"??ng c?p th?ng so?i c?a b?n ??t c?p %d"
-#define		MSG_GET_ATTRIBUTE_POINT			"B?n c? %d ?i?m ti?m n?ng"
-#define		MSG_GET_SKILL_POINT				"B?n c? %d ?i?m k? n?ng"
-#define		MSG_GET_ATTRIBUTE_SKILL_POINT	"B?n c? %d ?i?m ti?m n?ng %d ?i?m k? n?ng"
+#define		MSG_GET_ATTRIBUTE_POINT			"B\xb9n c\xe3 %d \xaei\xd3m ti\xd2m n\xa8ng"
+#define		MSG_GET_SKILL_POINT				"B\xb9n c\xe3 %d \xaei\xd3m k\xfc n\xa8ng"
+#define		MSG_GET_ATTRIBUTE_SKILL_POINT	"B\xb9n c\xe3 %d \xaei\xd3m ti\xd2m n\xa8ng %d \xaei\xd3m k\xfc n\xa8ng"
 
 #define		MSG_TEAM_SEND_INVITE			"B?n g?i ??n %s l?i m?i gia nh?p t? ??i"
 #define		MSG_TEAM_GET_INVITE				"??i tr??ng %s g?i l?i m?i gia nh?p t? ??i ??n b?n"
@@ -235,15 +235,15 @@
 #define		MSG_CHAT_REFUSE_FRIEND			"%s t? ch?i y?u c?u k?t b?n"
 #define		MSG_CHAT_ADD_FRIEND_FAIL		"Th?m %s v?o danh s?ch b?ng h?u th?t b?i"
 #define		MSG_CHAT_ADD_FRIEND_SUCCESS		"Th?m %s v?o danh s?ch b?ng h?u th?nh c?ng"
-#define		MSG_CHAT_FRIEND_ONLINE			"H?o h?u %s l?n m?ng r?i!"
-#define		MSG_CHAT_FRIEND_OFFLINE			"H?o h?u %s r?i m?ng r?i!"
-#define		MSG_CHAT_ENEMY_ONLINE			"C?u nh?n %s l?n m?ng r?i!"
-#define		MSG_CHAT_ENEMY_OFFLINE			"C?u nh?n %s r?i m?ng r?i!"
+#define		MSG_CHAT_FRIEND_ONLINE			"H\xb6o h\xf7u %s l\xaan m\xb9ng r\xe5i!"
+#define		MSG_CHAT_FRIEND_OFFLINE			"H\xb6o h\xf7u %s r\xeai m\xb9ng r\xe5i!"
+#define		MSG_CHAT_ENEMY_ONLINE			"C\xf5u nh\xa9n %s l\xaan m\xb9ng r\xe5i!"
+#define		MSG_CHAT_ENEMY_OFFLINE			"C\xf5u nh\xa9n %s r\xeai m\xb9ng r\xe5i!"
 #define		MSG_CHAT_DELETE_FRIEND			"B?n c?ng %s h?y b? quan h?"
 #define		MSG_CHAT_DELETED_FRIEND			"%s c?ng B?n h?y b? quan h?"
 
-#define		MSG_SHOP_NO_ROOM				"Kho?ng tr?ng trong t?i kh?ng ??"
-#define		MSG_SHOP_NO_MONEY				"B?n kh?ng c? ?? ng?n l??ng"
+#define		MSG_SHOP_NO_ROOM				"Kho\xb6ng tr\xe8ng trong t\xf3i kh\xabng \xae\xf1"
+#define		MSG_SHOP_NO_MONEY				"B\xb9n kh\xabng c\xe3 \xae\xf1 ng\xa9n l\xad\xeeng"
 #define		MSG_SHOP_NO_EXTPOINT			"B?n kh?ng c? ?? ti?n ??ng"
 #define		MSG_SHOP_NO_FUYUAN				"B?n kh?ng c? ?? ph?c duy?n"
 #define		MSG_SHOP_NO_REPUTE				"B?n kh?ng c? ?? danh v?ng"
@@ -251,9 +251,9 @@
 #define		MSG_SHOP_NO_HONOR				"B?n kh?ng c? ?? vinh d?"
 #define		MSG_SHOP_NO_RESPECT				"B?n kh?ng c? ?? uy danh"
 
-#define		MSG_NPC_NO_MANA					"N?i l?c kh?ng ??!"
-#define		MSG_NPC_NO_STAMINA				"Th? l?c kh?ng ??!"
-#define		MSG_NPC_NO_LIFE					"Sinh l?c kh?ng ??!"
+#define		MSG_NPC_NO_MANA					"N\xe9i l\xf9""c kh\xabng \xae\xf1!"
+#define		MSG_NPC_NO_STAMINA				"Th\xd3 l\xf9""c kh\xabng \xae\xf1!"
+#define		MSG_NPC_NO_LIFE					"Sinh l\xf9""c kh\xabng \xae\xf1!"
 
 #define		MSG_NPC_NOT_USE_TOWNPORTAL		"Kh?ng th? s? d?ng th? ??a ph? ? ??y"
 #define		MSG_NPC_NOT_PAY_FOR_SPEECH		"B?n b? c?m ph?t ng?n ??n %H:%M - %d/%m/%Y"
@@ -268,12 +268,12 @@
 
 #define		MSG_OBJ_CANNOT_PICKUP			"B?n kh?ng th? l?y v?t ph?m c?a ng??i kh?c"
 #define		MSG_MONEY_CANNOT_PICKUP			"B?n kh?ng th? l?y ti?n c?a ng??i kh?c"
-#define		MSG_OBJ_TOO_FAR					"V?t ph?m qu? xa kh?ng th? l?y"
-#define		MSG_DEC_MONEY					"B?n b? m?t <color=yellow>%d <color>l??ng b?c"
-#define		MSG_EARN_MONEY					"B?n nh?n ???c <color=yellow>%d <color>l??ng b?c"
-#define		MSG_DEATH_LOSE_ITEM				"B?n ?? b? m?t <color=blue>%s<color>"
-#define		MSG_ADD_ITEM					"B?n nh?n ???c m?t c?i <color=blue>%s<color>"
-#define		MSG_ADD_ITEM_STACK				"B?n nh?n ???c %d c?i <color=blue>%s<color>"
+#define		MSG_OBJ_TOO_FAR					"V\xcbt ph\xc8m qu\xb8 xa kh\xabng th\xd3 l\xcay"
+#define		MSG_DEC_MONEY					"B\xb9n b\xde m\xcat <color=yellow>%d <color>l\xad\xeeng b\xb9""c"
+#define		MSG_EARN_MONEY					"B\xb9n nh\xcbn \xae\xad\xee""c <color=yellow>%d <color>l\xad\xeeng b\xb9""c"
+#define		MSG_DEATH_LOSE_ITEM				"B\xb9n \xae\xb7 b\xde m\xcat <color=blue>%s<color>"
+#define		MSG_ADD_ITEM					"B\xb9n nh\xcbn \xae\xad\xee""c m\xe9t c\xb8i <color=blue>%s<color>"
+#define		MSG_ADD_ITEM_STACK				"B\xb9n nh\xcbn \xae\xad\xee""c %d c\xb8i <color=blue>%s<color>"
 
 #define		MSG_ITEM_SAME_IN_IMMEDIATE		"Hi?n ?? c? v?t ph?m ??ng lo?i r?i"
 #define		MSG_ITEM_PUT_IN_IMMEDIATE		"Thanh ph?m t?t kh?ng th? ??t v?o v?t ph?m n?y!"
@@ -400,24 +400,24 @@
 #define		MSG_TONG_CHANGE_CAMP_ERROR3		"Ng?n kh? kh?ng c? ?? %d l??ng, kh?ng th? thay ??i phe ph?i b?n bang"
 #define		MSG_TONG_CHANGE_SAVEJIYU_ERROR	"Ng?n kh? kh?ng c? ?? %d l??ng, kh?ng th? b?o l?u"
 
-#define		MSG_CANT_SIT_RIDE				"L?c c??i ng?a kh?ng th? thi?n t?a"
-#define		MSG_CANT_SWITCH_HORSE_SIT		"B?n ?ang thi?n t?a kh?ng th? l?n ng?a"
+#define		MSG_CANT_SIT_RIDE				"L\xf3""c c\xad\xeci ng\xf9""a kh\xabng th\xd3 thi\xd2n t\xe4""a"
+#define		MSG_CANT_SWITCH_HORSE_SIT		"B\xb9n \xae""ang thi\xd2n t\xe4""a kh\xabng th\xd3 l\xaan ng\xf9""a"
 #define		MSG_CANT_SWITCH_HORSE			"B?n qu? m?t m?i kh?ng th? li?n t?c l?n ho?c xu?ng ng?a"
 #define		MSG_CANT_TRADE_BUZY				"Trong l?c c?i ng?a ho?c ?ang giao d?ch v?i t? ??i kh?ng th? b?y b?n!"
 
-#define		MESSAGE_BROADCAST_ANNOUCE_HEAD	"C?ng b?"
-#define		MESSAGE_SYSTEM_ANNOUCE_HEAD		"H? th?ng"
-#define		MESSAGE_SYSTEM_ANNOUCE_SKILL	"H? th?ng k? n?ng"
-#define		MESSAGE_SYSTEM_ANNOUCE_PROTECT	"H? th?ng b?o m?t"
-#define		MESSAGE_TEAM_ANNOUCE_HEAD		"Tin ??i"
+#define		MESSAGE_BROADCAST_ANNOUCE_HEAD	"C\xabng b\xe8"
+#define		MESSAGE_SYSTEM_ANNOUCE_HEAD		"H\xd6 th\xe8ng"
+#define		MESSAGE_SYSTEM_ANNOUCE_SKILL	"H\xd6 th\xe8ng k\xfc n\xa8ng"
+#define		MESSAGE_SYSTEM_ANNOUCE_PROTECT	"H\xd6 th\xe8ng b\xb6o m\xcbt"
+#define		MESSAGE_TEAM_ANNOUCE_HEAD		"Tin \xae\xe9i"
 #define		MESSAGE_TONG_ANNOUCE_HEAD		"Tin bang"
-#define		MESSAGE_ROOM_ANNOUCE_HEAD		"Tin ph?ng"
+#define		MESSAGE_ROOM_ANNOUCE_HEAD		"Tin ph\xdfng"
 
-#define		defTONG_VICEROY_AGNAME			"[Th?i th?]"
-#define		defTONG_MASTER_AGNAME			"Bang ch?"
-#define		defTONG_DIRECTOR_AGNAME			"Tr??ng l?o"
-#define		defTONG_MANAGER_AGNAME			"??i tr??ng"
-#define		defTONG_MEMBER_AGNAME			"?? t?"
+#define		defTONG_VICEROY_AGNAME			"[Th\xb8i th\xf3]"
+#define		defTONG_MASTER_AGNAME			"Bang ch\xf1"
+#define		defTONG_DIRECTOR_AGNAME			"Tr\xad\xebng l\xb7o"
+#define		defTONG_MANAGER_AGNAME			"\xa7\xe9i tr\xad\xebng"
+#define		defTONG_MEMBER_AGNAME			"\xa7\xd6 t\xf6"
 
 #define		MSG_TRADE_COUNT					"B?n ch?a ??nh gi? cho b?t k? v?t ph?m n?o"
 #define		MSG_TRADE_SELLED				"V?t ph?m n?y ?? ???c b?n ra r?i!"
@@ -427,7 +427,7 @@
 #define		MSG_FIGHT_MODE_ERROR2			"B?n trong tr?ng th?i kh?ng ???c b?o v? kh?ng th? th?c hi?n"
 #define		MSG_FIGHT_MODE_ERROR3			"%s trong tr?ng th?i kh?ng ???c b?o v? kh?ng th? th?c hi?n"
 
-#define		MSG_SUBWORLD_NOT_OPEN			"???ng ?i ph?a tr??c kh?ng th?ng"
+#define		MSG_SUBWORLD_NOT_OPEN			"\xa7\xad\xeang \xaei ph\xdd""a tr\xad\xed""c kh\xabng th\xabng"
 
 #define		MSG_PASSWORD_ERROR1				"M?t kh?u ph?i c? ?? d?i t? 4 ??n 16 k? t?"
 #define		MSG_PASSWORD_ERROR2				"M?t kh?u x?c nh?n kh?ng tr?ng kh?p. Xin m?i nh?p l?i"

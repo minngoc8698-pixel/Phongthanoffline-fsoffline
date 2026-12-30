@@ -215,7 +215,7 @@ void KUiShop::OnBuyItem(KUiDraggedObject *pItem, bool bDoImmed) {
                 Msg.byPriority = 0;
                 Msg.eType = SMT_NORMAL;
                 Msg.uReservedForUi = 0;
-                strcpy(Msg.szMessage, "Nh�n gi� ph�m Shift ��ng th�i nh�n chu�t ph�i l�p t�c mua ���c v�t ph�m!");
+                strcpy(Msg.szMessage, "Nh\xcan gi\xf7 ph\xddm Shift \xae\xe5ng th\xeai nh\xcan chu\xe9t ph\xb6i l\xcbp t\xf8""c mua \xae\xad\xee""c v\xcbt ph\xc8m!");
                 KUiSysMsgCentre::AMessageArrival(&Msg, NULL);
                 return;
             }

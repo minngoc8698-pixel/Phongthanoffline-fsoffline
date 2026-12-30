@@ -151,9 +151,17 @@ void KUiShoppingCart::Show() {
     Wnd_SetExclusive((KWndWindow *) this);
 }
 
+static const char *SkipShopDisplayPrefix(const char *pszText) {
+    if (!pszText)
+        return "";
+    while (*pszText == '#' || *pszText == '$')
+        ++pszText;
+    return pszText;
+}
+
 void KUiShoppingCart::UpdateData() {
     if (g_pCoreShell) {
-        m_GoodsInfo_GoodsName.SetText(m_PriceInfo.szItemName);
+        m_GoodsInfo_GoodsName.SetText(SkipShopDisplayPrefix(m_PriceInfo.szItemName));
 
         m_nOwnValue = g_pCoreShell->GetOwnValue(m_PriceInfo.nMoneyUnit);
 
@@ -705,7 +713,7 @@ void KUiSuperShop::UpdateItem(KUiObjAtContRegion *pItem, int nAdd) {
             KUiItemBuySelInfo Price = {0};
             if (g_pCoreShell->GetGameData(GDI_TRADE_ITEM_PRICE,
                                           (unsigned int) (&Obj), (int) (&Price))) {
-                m_WndSellItem[nAdd].m_GoodsNameText.SetText(Price.szItemName);
+                m_WndSellItem[nAdd].m_GoodsNameText.SetText(SkipShopDisplayPrefix(Price.szItemName));
                 if (Price.nCurPrice < Price.nOldPrice) {
                     m_WndSellItem[nAdd].m_MarketGoods_DisCount.Show();
                     int nDiscountVal = 100 - (Price.nCurPrice * 100 / Price.nOldPrice);

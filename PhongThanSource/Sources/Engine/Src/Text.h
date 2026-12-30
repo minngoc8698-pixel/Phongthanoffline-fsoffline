@@ -65,6 +65,7 @@ extern "C"
 	const char* TGetSecondVisibleCharacterThisLine(const char* pCharacter, int nPos, int nLen);
 	//检测某个字符是否为不许放置行首的字符，不是限制字符则返回0，否则返回字符占的子节数
 	int TIsCharacterNotAlowAtLineHead(const char* pCharacter);
+	int TGetNextWordVisibleLen(const char* pBuffer, int nPos, int nCount);
 	//如果原字符串长度（包括结尾符）超过限定的长度，则截短它并加上..后缀
 	const char* TGetLimitLenString(const char* pOrigString, int nOrigLen, char* pLimitLenString, int nLimitLen);
 	//如果原(包含控制符)字符串长度（包括结尾符）超过限定的长度，则截短它并加上..后缀
