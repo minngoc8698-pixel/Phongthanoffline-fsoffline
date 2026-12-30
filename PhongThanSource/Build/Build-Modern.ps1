@@ -146,7 +146,7 @@ $common = @('/nologo', '/c', '/EHsc', '/Zc:forScope-', '/Zc:wchar_t-', '/Zc:stri
     # VC6-era classes declare operator delete(void*, size_t) next to placement new (error C2956)
     '/Zc:sizedDealloc-')
 if ($Asan) {
-    $common += @('/fsanitize=address', '/D_DISABLE_VECTOR_ANNOTATION', '/D_DISABLE_STRING_ANNOTATION')
+    $common += @('/D_DISABLE_VECTOR_ANNOTATION', '/D_DISABLE_STRING_ANNOTATION')
 }
 
 function Convert-Cpp([string[]]$tokens, [string]$projDir) {
@@ -231,6 +231,22 @@ function Build-Project([string]$name) {
         $obj = Join-Path $work "$objName.obj"
         $objs.Add($obj)
         $extra = Convert-Cpp (Split-Args $f.Extra) $p.Dir
+        if ($Asan) {
+            $srcText = [IO.File]::ReadAllText($src, [Text.Encoding]::GetEncoding(28591))
+            $hasAsm = $false
+            foreach ($srcLine in ($srcText -split "`n")) {
+                $ci = $srcLine.IndexOf('//')
+                $codePart = if ($ci -ge 0) { $srcLine.Substring(0, $ci) } else { $srcLine }
+                if ($codePart -match '\b_?_asm\b') { $hasAsm = $true; break }
+            }
+            if ($hasAsm) {
+                $relDisp = "$name/$([IO.Path]::GetFileName($src))"
+                Write-Host "  [ASan skip __asm] $relDisp" -ForegroundColor DarkYellow
+                Add-Content -LiteralPath $log -Value "ASan skip (__asm): $src" -Encoding UTF8
+            } else {
+                $extra = @($extra) + '/fsanitize=address'
+            }
+        }
         $key = ($extra -join ' ') + '|' + ($(if ($objName -ne $base) { $objName } else { '' }))
         if (-not $groups.ContainsKey($key)) { $groups[$key] = @{ Extra = $extra; Files = New-Object Collections.Generic.List[object] } }
         $groups[$key].Files.Add(@{ Src = $src; Obj = $obj; Unique = ($objName -ne $base) })
