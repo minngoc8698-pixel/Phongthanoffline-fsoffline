@@ -46,6 +46,7 @@ static const char szMagicScriptName[][32] =
 #include	"CoreShell.h"
 #include	"KPlayerPK.h"
 #include	"Scene/KScenePlaceC.h"
+#include	"KWin32Wnd.h"
 
 void KPlayerAI::Init()
 {
