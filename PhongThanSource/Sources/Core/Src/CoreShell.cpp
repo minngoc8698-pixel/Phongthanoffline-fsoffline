@@ -3762,6 +3762,9 @@ int KCoreShell::UseSkill(int x, int y, int nSkillID)
 	if (Player[CLIENT_PLAYER_INDEX].CheckTrading())
 		return 0;
 
+#ifndef _SERVER
+	{ extern void PTGoTo_OnManualInput(); PTGoTo_OnManualInput(); }
+#endif
 	Player[CLIENT_PLAYER_INDEX].m_cAI.StopAutoRunMap(TRUE);
 
 	int nX = x;
@@ -3891,7 +3894,12 @@ int KCoreShell::LockSomeoneUseSkill(int nTargetIndex, int nSkillID)
 		return 0;
 
 	if (nTargetIndex > 0)
+	{
+#ifndef _SERVER
+		{ extern void PTGoTo_OnManualInput(); PTGoTo_OnManualInput(); }
+#endif
 		Player[CLIENT_PLAYER_INDEX].m_cAI.StopAutoRunMap(TRUE);
+	}
 
 	if (Npc[nIndex].IsCanInput())
 	{
@@ -3926,7 +3934,12 @@ int KCoreShell::LockSomeoneAction(int nTargetIndex)
 		return 0;
 
 	if (nTargetIndex > 0 && nTargetIndex < MAX_NPC)
+	{
+#ifndef _SERVER
+		{ extern void PTGoTo_OnManualInput(); PTGoTo_OnManualInput(); }
+#endif
 		Player[CLIENT_PLAYER_INDEX].m_cAI.StopAutoRunMap(TRUE);
+	}
 	if (nTargetIndex <= 0 || nTargetIndex >= MAX_NPC)	//ȡ��Lock
 	{
 		Npc[nIndex].m_nPeopleIdx = 0;
@@ -3954,6 +3967,9 @@ int KCoreShell::LockObjectAction(int nTargetIndex)
 		Npc[nIndex].m_nObjectIdx = 0;
 	else
 	{
+#ifndef _SERVER
+		{ extern void PTGoTo_OnManualInput(); PTGoTo_OnManualInput(); }
+#endif
 		Player[CLIENT_PLAYER_INDEX].m_cAI.StopAutoRunMap(TRUE);
 		Npc[nIndex].m_nObjectIdx = nTargetIndex;
 	}
@@ -3967,6 +3983,9 @@ void KCoreShell::GotoWhere(int x, int y, int mode)
 	if (Player[CLIENT_PLAYER_INDEX].CheckTrading())
 		return;
 
+#ifndef _SERVER
+	{ extern void PTGoTo_OnManualInput(); PTGoTo_OnManualInput(); }
+#endif
 	Player[CLIENT_PLAYER_INDEX].m_cAI.StopAutoRunMap(TRUE);
 
 	if (mode < 0 || mode > 2)
@@ -4021,6 +4040,9 @@ void KCoreShell::Goto(int nDir, int mode)
 	if (nDir < 0 || nDir > 63)
 		return;
 
+#ifndef _SERVER
+	{ extern void PTGoTo_OnManualInput(); PTGoTo_OnManualInput(); }
+#endif
 	Player[CLIENT_PLAYER_INDEX].m_cAI.StopAutoRunMap(TRUE);
 
 	if (mode < 0 || mode > 2)
@@ -4244,6 +4266,9 @@ int	KCoreShell::SceneMapOperation(unsigned int uOper, unsigned int uParam, int n
 		break;
 	case GSMOI_IS_SCENE_DO_DIRECT_MAP:
 		g_ScenePlace.DoDirectMap((int)uParam, nParam);
+		break;
+	case GSMOI_IS_DIRECT_FIND_OK:
+		nRet = g_ScenePlace.IsDirectFindOk();
 		break;
 	}
 	return nRet;

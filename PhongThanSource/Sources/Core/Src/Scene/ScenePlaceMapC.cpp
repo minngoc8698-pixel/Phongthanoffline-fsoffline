@@ -35,6 +35,7 @@ KScenePlaceMapC::KScenePlaceMapC()
 	m_bInited = FALSE;
 	m_bPaintLine = FALSE;
 	m_bLineDraw = FALSE;
+	m_bDirectFindOk = FALSE;
 	m_szEntireMapFile[0] = 0;
 	m_EntireMapLTPosition.x = m_EntireMapLTPosition.y = 0;
 	m_FocusPosition.x = m_FocusPosition.y = 0;
@@ -1269,6 +1270,7 @@ void KScenePlaceMapC::DoDirectMap(int nX, int nY)
 
 void KScenePlaceMapC::DirectFindPos(int nX, int nY, BOOL bSync, BOOL bPaintLine)
 {
+	m_bDirectFindOk = FALSE;
 	if(nX == 0 || nY == 0)
 	{
 		g_ScenePlace.bPaintMode = false;
@@ -1297,6 +1299,7 @@ void KScenePlaceMapC::DirectFindPos(int nX, int nY, BOOL bSync, BOOL bPaintLine)
 	m_DirectPos.x = nDesX;
 	m_DirectPos.y = nDesY;
 	m_bPaintLine = bPaintLine;
+	m_bDirectFindOk = TRUE;
 	int nNpcIdx = Player[CLIENT_PLAYER_INDEX].m_nIndex;
 	if (nNpcIdx > 0 && nNpcIdx < MAX_NPC)
 	{

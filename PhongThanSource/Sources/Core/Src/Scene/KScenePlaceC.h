@@ -298,6 +298,7 @@ class KScenePlaceC
 	bool bFlagMode;
 	bool bPaintMode;
 	void DirectFindPos(int nX, int nY, BOOL bSync, BOOL bPaintLine);
+	BOOL IsDirectFindOk() const { return m_Map.IsDirectFindOk(); }
 	void LoadIni(KIniFile *pIni);
 	
 	//TamLTM check hover mouse

@@ -675,6 +675,7 @@ enum GAME_SCENE_MAP_OPERATION_INDEX
 	GSMOI_IS_SCENE_DIRECT_MAP,
 
 	GSMOI_IS_SCENE_DO_DIRECT_MAP,
+	GSMOI_IS_DIRECT_FIND_OK,
 };
 
 //=========================================================

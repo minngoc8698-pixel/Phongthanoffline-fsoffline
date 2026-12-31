@@ -37,6 +37,7 @@ extern IInlinePicEngineSink *g_pIInlinePicSink;
 #define PTGO_UI_OP_TEXT     1
 #define PTGO_UI_OP_CANCEL   2
 #define PTGO_UI_OP_QUERY    3
+#define PTGO_UI_OP_GO       4
 // "Tim duong - nhap toa do x/y" (TCVN3; the KWndText32 title holds 31 bytes)
 static const char s_szPTGotoTitle[] = "T\xd7m \xae\xad\xeang - nh\xcbp t\xe4""a \xae\xe9 x/y";
 static char s_szPTGotoLast[32] = "";
@@ -290,15 +291,22 @@ int KUiMiniMap::WndProc(unsigned int uMsg, unsigned int uParam, int nParam) {
             if (g_pCoreShell->SceneMapOperation(GSMOI_IS_SCENE_DIRECT_MAP, nCursorX, nCursorY)) {
                 g_pCoreShell->SceneMapOperation(GSMOI_IS_SCENE_DO_DIRECT_MAP, nCursorX, nCursorY);
             } else {
-                g_pCoreShell->SetPaintMode(TRUE);
-                g_pCoreShell->SetFlagMode(FALSE);
                 g_pCoreShell->DirectFindPos(nCursorX, nCursorY, TRUE, TRUE);
-            }
+                if (g_pCoreShell->SceneMapOperation(GSMOI_IS_DIRECT_FIND_OK, 0, 0)) {
+                    g_pCoreShell->SetPaintMode(TRUE);
+                    g_pCoreShell->SetFlagMode(FALSE);
+                    g_pCoreShell->SetAutoRun(FALSE);
 
-            //Cam co` thi set lai
-            g_pCoreShell->SetAutoRun(FALSE);
-            g_pCoreShell->SetFlagAutoRun(TRUE, ms_pSelf->m_MpsX, ms_pSelf->m_MpsY);
-            //	g_DebugLog("%d + %d 5 ", ms_pSelf->m_MpsX, ms_pSelf->m_MpsY);
+                    KUiSceneTimeInfoOften Spot;
+                    memset(&Spot, 0, sizeof(Spot));
+                    g_pCoreShell->SceneMapOperation(GSMOI_SCENE_TIME_INFO_OFTEN, (unsigned int) &Spot, 0);
+                    if (Spot.nScenePos0 > 0 && Spot.nScenePos1 > 0) {
+                        g_pCoreShell->PAIOperation(PTGO_UI_GPI, PTGO_UI_OP_GO, Spot.nScenePos0, Spot.nScenePos1);
+                    } else {
+                        g_pCoreShell->SetPaintMode(FALSE);
+                    }
+                }
+            }
 
             break;
         case WM_LBUTTONUP:

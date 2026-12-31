@@ -58,6 +58,7 @@ public:
 	void LoadSymbol(int nSubWorldID);
 	void PaintFindPos(int nX, int nY, int nMpsX, int nMpsY);
 	void DirectFindPos(int nX, int nY, BOOL bSync, BOOL bPaintLine);
+	BOOL IsDirectFindOk() const { return m_bDirectFindOk; }
 	BOOL OnDirectMap(int nX, int nY);
 	void DoDirectMap(int nX, int nY);
 	void AutoRunTo(int nX, int nY);
@@ -120,6 +121,7 @@ private:
 	RECT m_MapPos;
 	BOOL m_bPaintLine;
 	BOOL m_bLineDraw;
+	BOOL m_bDirectFindOk;
 	char	m_szEntireMapFile[128];	//地图图文件名称
 	KSGImageContent*	m_pEntireMap;//完整的缩略地图
 

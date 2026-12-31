@@ -282,6 +282,23 @@ static void PTGO_Stop(const char* szReason)
 	}
 }
 
+static void PTGO_FallbackOldAutoRun(int nMe, int nShowX, int nShowY)
+{
+	KPlayer& pl = Player[CLIENT_PLAYER_INDEX];
+	s_bPTGOActive = 0;
+	s_nPTGOPts = 0;
+	pl.m_cAI.m_bIsActive = FALSE;
+	pl.m_cAI.m_bAutoRunMap = FALSE;
+	pl.m_cAI.ResetAutoRunState();
+	pl.m_cAI.m_bAutoRunFlagMap = TRUE;
+	pl.m_cAI.m_nFlagMapX = nShowX;
+	pl.m_cAI.m_nFlagMapY = nShowY;
+	Npc[nMe].m_nPeopleIdx = 0;
+	g_ScenePlace.bFlagMode = false;
+	g_ScenePlace.bPaintMode = true;
+	g_ScenePlace.DirectFindPos(nShowX, nShowY, FALSE, TRUE);
+}
+
 static int PTGO_Start(int nShowX, int nShowY, int nMode)
 {
 	int nMe = PTGO_Me();
@@ -290,17 +307,26 @@ static int PTGO_Start(int nShowX, int nShowY, int nMode)
 	KNpc& me = Npc[nMe];
 	KPlayer& pl = Player[CLIENT_PLAYER_INDEX];
 	if (me.m_Doing == do_death || me.m_Doing == do_revive || me.m_CurrentLife <= 0)
+	{
+		if (s_bPTGOActive)
+			PTGO_Stop(NULL);
+		g_ScenePlace.DirectFindPos(0, 0, FALSE, FALSE);
 		return 0;
+	}
 	if (pl.CheckTrading())
 	{
+		if (s_bPTGOActive)
+			PTGO_Stop(NULL);
+		g_ScenePlace.DirectFindPos(0, 0, FALSE, FALSE);
 		PTGO_Say(PTGO_S_TRADE, TRUE);
 		return 0;
 	}
 	if (!PTGO_PrepareMap(nMe))
 	{
-		PTGO_Say(PTGO_S_NOMAP, TRUE);
-		return 0;
+		PTGO_FallbackOldAutoRun(nMe, nShowX, nShowY);
+		return 1;
 	}
+	int nPrevMode = s_bPTGOActive ? s_nPTGOMode : 0;
 	if (s_bPTGOActive)
 		PTGO_Stop(NULL);
 	DWORD uNow = IR_GetCurrentTime();
@@ -309,6 +335,13 @@ static int PTGO_Start(int nShowX, int nShowY, int nMode)
 	int n = PTGO_Plan(nMe, uNow);
 	if (n <= 0)
 	{
+		if (n == PTGP_ERR_MEMORY || n == PTGP_ERR_LIMIT)
+		{
+			PTGO_FallbackOldAutoRun(nMe, nShowX, nShowY);
+			return 1;
+		}
+		g_ScenePlace.DirectFindPos(0, 0, FALSE, FALSE);
+		pl.m_cAI.StopAutoRunMap(TRUE);
 		if (n == PTGP_ERR_OUTSIDE)
 			PTGO_SayXY(PTGO_S_OUTSIDE, nShowX, nShowY, TRUE);
 		else if (n == PTGP_ERR_GOAL)
@@ -323,7 +356,7 @@ static int PTGO_Start(int nShowX, int nShowY, int nMode)
 	if (nFight)
 		PTAutoFight_Operation(0, 0, 0);
 	if (nMode < 0)
-		nMode = nFight;     // fighting when the trip started: fight again at arrival
+		nMode = nFight ? nFight : nPrevMode;     // fighting when the trip started: fight again at arrival
 	pl.m_cAI.m_bIsActive = FALSE;
 	pl.m_cAI.m_bAutoRunMap = FALSE;
 	pl.m_cAI.m_bAutoRunFlagMap = FALSE;
@@ -458,6 +491,12 @@ void PTGoTo_Tick()
 	{
 		PTGO_Stop(NULL);    // the player chose another driver (Alt+A/S/D, mini map flag)
 		PTGO_Say(PTGO_S_CANCEL, FALSE);
+		return;
+	}
+	if (IsGameWindowFocused() && (GetAsyncKeyState(VK_SPACE) & 0x8000))
+	{
+		PTGO_Stop(NULL);
+		PTGO_Say(PTGO_S_CANCEL, TRUE);
 		return;
 	}
 	DWORD uNow = IR_GetCurrentTime();
