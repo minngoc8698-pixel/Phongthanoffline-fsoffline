@@ -54,7 +54,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $scope = '${{ inputs.scope }}'
-          if (-not $scope) { $scope = 'all' }
+          if (-not $scope) { $scope = 'client' }
           $custom = '${{ inputs.targets }}'.Trim()
           $useAsan = ('${{ inputs.asan }}' -eq 'true')
 
@@ -69,9 +69,10 @@ jobs:
               'GameServer'
             )
           } else {
-            # Exact Modern client binaries shipped in moc1-goi-test/Client
+            # Client binaries plus CoreServer, as shipped in va-cpp-v10. Represent3 does not build on this SDK.
             $targetList = @(
-              'LuaLibDll', 'Engine', 'Common', 'CoreClient', 'Represent2', 'GameClient'
+              'LuaLibDll', 'Engine', 'Common', 'ExpandPackageStaticLib',
+              'FilterTextStatic', 'CoreServer', 'CoreClient', 'Represent2', 'GameClient'
             )
           }
 
