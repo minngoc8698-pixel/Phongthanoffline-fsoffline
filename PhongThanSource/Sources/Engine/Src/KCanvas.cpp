@@ -128,6 +128,9 @@ KCanvas::KCanvas()
 	m_nMask32 = 0;
 	m_bChanged = TRUE;
 	m_pSurface = NULL;
+	m_dwLastSurfaceGen = 0;
+	m_dwLastCanvasRecoverTick = 0;
+	m_bCanvasInError = FALSE;
 //	m_nSubCols = 0;
 //	m_nSubRows = 0;
 }
@@ -155,14 +158,11 @@ bool KCanvas::Init(int nWidth, int nHeight)
 
 	if (g_pDirectDraw && (nWidth % 4 == 0))
 	{
-		m_nMask16 = g_pDirectDraw->GetRGBBitMask16();
-		m_nMask32 = g_pDirectDraw->GetRGBBitMask32();
-		m_nScreenWidth  = g_pDirectDraw->GetScreenWidth();
-		m_nScreenHeight = g_pDirectDraw->GetScreenHeight();
-		m_nScreenPitch = g_pDirectDraw->GetScreenPitch();
+		SyncDisplayParams();
 		m_dwScreenMode = g_pDirectDraw->GetScreenMode();
-
 		m_pSurface = g_pDirectDraw->CreateSurface(m_nWidth, m_nHeight);
+		m_bCanvasInError = FALSE;
+		m_dwLastCanvasRecoverTick = 0;
 	}
 //	m_pCanvasAlloc = m_Canvas.Alloc(m_nPitch * m_nHeight + 256);
 //  unsigned long ulAddress = (unsigned long)m_pCanvasAlloc;
@@ -184,6 +184,81 @@ void KCanvas::Terminate()
 		m_pSurface->Release();
 		m_pSurface = NULL;
 	}
+}
+
+void KCanvas::SyncDisplayParams()
+{
+	if (!g_pDirectDraw)
+		return;
+	DWORD dwGen = g_pDirectDraw->GetSurfaceGeneration();
+	if (m_dwLastSurfaceGen == dwGen)
+		return;
+	m_nMask16 = g_pDirectDraw->GetRGBBitMask16();
+	m_nMask32 = g_pDirectDraw->GetRGBBitMask32();
+	m_nScreenWidth = g_pDirectDraw->GetScreenWidth();
+	m_nScreenHeight = g_pDirectDraw->GetScreenHeight();
+	m_nScreenPitch = g_pDirectDraw->GetScreenPitch();
+	m_dwScreenMode = g_pDirectDraw->GetScreenMode();
+	m_dwLastSurfaceGen = dwGen;
+}
+
+BOOL KCanvas::RecoverCanvasSurface(const char* pszCaller, HRESULT hrError)
+{
+	DWORD dwNow = GetTickCount();
+	if (m_bCanvasInError && (DWORD)(dwNow - m_dwLastCanvasRecoverTick) < 250)
+		return FALSE;
+	m_dwLastCanvasRecoverTick = dwNow;
+
+	BOOL bNeedRecreate = (m_pSurface == NULL || hrError == DDERR_WRONGMODE);
+	if (!bNeedRecreate)
+	{
+		HRESULT hrRest = m_pSurface->Restore();
+		if (hrRest == DD_OK)
+		{
+			if (g_pDirectDraw)
+				g_pDirectDraw->LogPresentEvent(pszCaller, hrError, "canvas_restore_ok");
+			m_bCanvasInError = FALSE;
+			return TRUE;
+		}
+		bNeedRecreate = TRUE;
+	}
+	if (m_pSurface)
+	{
+		m_pSurface->Release();
+		m_pSurface = NULL;
+	}
+	if (g_pDirectDraw && m_nWidth > 0 && m_nHeight > 0)
+		m_pSurface = g_pDirectDraw->CreateSurface(m_nWidth, m_nHeight);
+	if (m_pSurface)
+	{
+		if (g_pDirectDraw)
+			g_pDirectDraw->LogPresentEvent(pszCaller, hrError, "canvas_recreate_ok");
+		m_bCanvasInError = FALSE;
+		return TRUE;
+	}
+	if (g_pDirectDraw)
+		g_pDirectDraw->LogPresentEvent(pszCaller, hrError, "canvas_recreate_fail");
+	m_bCanvasInError = TRUE;
+	return FALSE;
+}
+
+BOOL KCanvas::EnsureSurface(const char* pszCaller)
+{
+	SyncDisplayParams();
+	if (m_pSurface == NULL)
+		return RecoverCanvasSurface(pszCaller, DDERR_SURFACELOST);
+	HRESULT hrLost = m_pSurface->IsLost();
+	if (hrLost == DD_OK)
+	{
+		if (m_bCanvasInError)
+		{
+			if (g_pDirectDraw)
+				g_pDirectDraw->LogPresentEvent(pszCaller, DD_OK, "canvas_recovered");
+			m_bCanvasInError = FALSE;
+		}
+		return TRUE;
+	}
+	return RecoverCanvasSurface(pszCaller, hrLost);
 }
 
 /*
@@ -422,12 +497,17 @@ BOOL KCanvas::MakeClip(long nX, long nY, long nWidth, long nHeight, KClipper* pC
 //---------------------------------------------------------------------------
 void KCanvas::FillCanvas(WORD wColor)
 {
-	if (m_pSurface)
+	if (EnsureSurface("KCanvas::FillCanvas") && m_pSurface)
 	{
 		DDBLTFX ddbltfx;
 		ddbltfx.dwSize = sizeof(ddbltfx);
 		ddbltfx.dwFillColor = wColor;
-		m_pSurface->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &ddbltfx);
+		HRESULT hres = m_pSurface->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &ddbltfx);
+		if (hres != DD_OK && hres != DDERR_WASSTILLDRAWING)
+		{
+			if (RecoverCanvasSurface("KCanvas::FillCanvas", hres) && m_pSurface)
+				m_pSurface->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &ddbltfx);
+		}
 	}
 
 /*	if (m_pSurface)
@@ -515,9 +595,29 @@ void KCanvas::UpdateScreen(LPRECT lpRect)
 //---------------------------------------------------------------------------
 void KCanvas::BltSurface(LPDIRECTDRAWSURFACE pSurface, RECT* pDestRect)
 {
-	if (m_pSurface && pSurface && pDestRect)
+	if (!pSurface || !pDestRect)
+		return;
+	if (!EnsureSurface("KCanvas::BltSurface") || !m_pSurface)
+		return;
+	HRESULT hres = m_pSurface->Blt(pDestRect, pSurface, NULL, DDBLT_WAIT, NULL);
+	if (hres != DD_OK && hres != DDERR_WASSTILLDRAWING)
 	{
-		m_pSurface->Blt(pDestRect, pSurface, NULL, DDBLT_WAIT, NULL);
+		BOOL bRetry = FALSE;
+		if (pSurface->IsLost() != DD_OK)
+		{
+			HRESULT hrSrc = pSurface->Restore();
+			if (hrSrc == DD_OK)
+				bRetry = TRUE;
+			else if (g_pDirectDraw)
+				g_pDirectDraw->LogPresentEvent("KCanvas::BltSurface_src", hrSrc, "src_restore_fail");
+		}
+		if (m_pSurface->IsLost() != DD_OK || hres == DDERR_WRONGMODE)
+		{
+			if (RecoverCanvasSurface("KCanvas::BltSurface", hres))
+				bRetry = TRUE;
+		}
+		if (bRetry && m_pSurface)
+			m_pSurface->Blt(pDestRect, pSurface, NULL, DDBLT_WAIT, NULL);
 	}
 }
 
@@ -543,10 +643,26 @@ inline void KCanvas::UpdateBackBuffer(LPRECT lpRect)
 		SrcRc = *lpRect;
 	}
 
+	if (!EnsureSurface("KCanvas::UpdateBackBuffer") || !m_pSurface)
+		return;
+	DWORD dwGenBefore = g_pDirectDraw ? g_pDirectDraw->GetSurfaceGeneration() : 0;
 	if (GetUpdateRect(&SrcRc, &DestRc))
 	{
 		g_pDirectDraw->BltToBackBuffer(m_pSurface, &DestRc, &SrcRc);
 		g_pDirectDraw->UpdateScreen(&DestRc);
+		if (g_pDirectDraw && g_pDirectDraw->GetSurfaceGeneration() != dwGenBefore)
+		{
+			SyncDisplayParams();
+			SrcRc.left = 0;
+			SrcRc.top = 0;
+			SrcRc.right = m_nWidth;
+			SrcRc.bottom = m_nHeight;
+			if (GetUpdateRect(&SrcRc, &DestRc))
+			{
+				g_pDirectDraw->BltToBackBuffer(m_pSurface, &DestRc, &SrcRc);
+				g_pDirectDraw->UpdateScreen(&DestRc);
+			}
+		}
 	}
 
 /*	RECT rc = *lpRect;
@@ -667,10 +783,26 @@ inline void KCanvas::UpdateFrontBuffer(LPRECT lpRect)
 		SrcRc = *lpRect;
 	}
 
+	if (!EnsureSurface("KCanvas::UpdateFrontBuffer") || !m_pSurface)
+		return;
+	DWORD dwGenBefore = g_pDirectDraw ? g_pDirectDraw->GetSurfaceGeneration() : 0;
 	if (GetUpdateRect(&SrcRc, &DestRc))
 	{
 		g_pDirectDraw->BltToFrontBuffer(m_pSurface, &DestRc, &SrcRc);
 		g_pDirectDraw->UpdateScreen(&DestRc);
+		if (g_pDirectDraw && g_pDirectDraw->GetSurfaceGeneration() != dwGenBefore)
+		{
+			SyncDisplayParams();
+			SrcRc.left = 0;
+			SrcRc.top = 0;
+			SrcRc.right = m_nWidth;
+			SrcRc.bottom = m_nHeight;
+			if (GetUpdateRect(&SrcRc, &DestRc))
+			{
+				g_pDirectDraw->BltToFrontBuffer(m_pSurface, &DestRc, &SrcRc);
+				g_pDirectDraw->UpdateScreen(&DestRc);
+			}
+		}
 	}
 
 /*
@@ -1258,11 +1390,16 @@ void KCanvas::DrawBitmap16win(int nX, int nY, int nWidth, int nHeight, void* lpB
 void KCanvas::Clear(int nX, int nY, int nWidth, int nHeight, int nColor)
 {
 	DDBLTFX ddbltfx;
-	if (m_pSurface)
+	if (EnsureSurface("KCanvas::Clear") && m_pSurface)
 	{
 		ddbltfx.dwSize = sizeof(ddbltfx);
 		ddbltfx.dwFillColor = nColor;
-		m_pSurface->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &ddbltfx);
+		HRESULT hres = m_pSurface->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &ddbltfx);
+		if (hres != DD_OK && hres != DDERR_WASSTILLDRAWING)
+		{
+			if (RecoverCanvasSurface("KCanvas::Clear", hres) && m_pSurface)
+				m_pSurface->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &ddbltfx);
+		}
 	}
 
 /*	KDrawNode	Node;
@@ -1327,11 +1464,17 @@ void KCanvas::ClearAlpha(int nX, int nY, int nWidth, int nHeight, int nColor,int
 void* KCanvas::LockCanvas(int& nPitch)
 {
 	void* pBuffer = NULL;
-	if (m_pSurface)
+	if (EnsureSurface("KCanvas::LockCanvas") && m_pSurface)
 	{
 		DDSURFACEDESC	desc;
 		desc.dwSize = sizeof(desc);
-		if (m_pSurface->Lock(NULL, &desc, DDLOCK_WAIT, NULL) == DD_OK)
+		HRESULT hres = m_pSurface->Lock(NULL, &desc, DDLOCK_WAIT, NULL);
+		if (hres != DD_OK && RecoverCanvasSurface("KCanvas::LockCanvas", hres) && m_pSurface)
+		{
+			desc.dwSize = sizeof(desc);
+			hres = m_pSurface->Lock(NULL, &desc, DDLOCK_WAIT, NULL);
+		}
+		if (hres == DD_OK)
 		{
 			pBuffer = desc.lpSurface;
 			nPitch = desc.lPitch;

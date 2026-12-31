@@ -932,7 +932,13 @@ void* KRepresentShell2::GetBitmapDataBuffer(const char* pszImage, KBitmapDataBuf
 		{
 			DDSURFACEDESC	desc;
 			desc.dwSize = sizeof(desc);
-			if (pSurface->Lock(NULL, &desc, DDLOCK_WAIT, NULL) == DD_OK)
+			HRESULT hrLock = pSurface->Lock(NULL, &desc, DDLOCK_WAIT, NULL);
+			if (hrLock != DD_OK && pSurface->IsLost() != DD_OK && pSurface->Restore() == DD_OK)
+			{
+				desc.dwSize = sizeof(desc);
+				hrLock = pSurface->Lock(NULL, &desc, DDLOCK_WAIT, NULL);
+			}
+			if (hrLock == DD_OK)
 			{
 				pBuffer = desc.lpSurface;
 				nPitch = desc.lPitch;

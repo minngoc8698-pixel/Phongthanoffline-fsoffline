@@ -672,6 +672,7 @@ void KPlayer::ProcessMouse(int x, int y, int Key, MOUSE_BUTTON nButton)
     { extern void PTAutoFight_OnManualInput(); PTAutoFight_OnManualInput(); }
     // Phong Than 2026-10-04 timduong:H2 ... and ends a go-to-coordinates trip (PhongThanGoTo.inl).
     { extern void PTGoTo_OnManualInput(); PTGoTo_OnManualInput(); }
+    m_cAI.StopAutoRunMap(TRUE);
 #endif
     if (CheckTrading())
         return;
@@ -6941,6 +6942,16 @@ int	KPlayer::GetProfession()
 #endif
 
 #ifndef _SERVER
+static void StripLeadingDialogHash(char* pszText)
+{
+    if (!pszText || pszText[0] != '#')
+        return;
+    size_t nSkip = 0;
+    while (pszText[nSkip] == '#')
+        nSkip++;
+    memmove(pszText, pszText + nSkip, strlen(pszText + nSkip) + 1);
+}
+
 void	KPlayer::OnScriptAction(KPhongThanScriptAction * pMsg)
 {
     KPhongThanScriptAction * pScriptAction = (KPhongThanScriptAction *)pMsg;
@@ -7019,6 +7030,7 @@ void	KPlayer::OnScriptAction(KPhongThanScriptAction * pMsg)
                             *pAnswer++ = 0;
 
                         g_StrCpyLen(pQuest->Question, strContent, sizeof(pQuest->Question));
+                        StripLeadingDialogHash(pQuest->Question);
                         if (m_nLastNpcIndex)
                             TReplaceText(pQuest->Question, NPCNAME_KEY, Npc[m_nLastNpcIndex].Name);
                         TReplaceText(pQuest->Question, PLAYERNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].Name);
@@ -7029,6 +7041,7 @@ void	KPlayer::OnScriptAction(KPhongThanScriptAction * pMsg)
                     else
                     {
                         g_StrCpyLen(pQuest->Question, g_GetStringRes(*(int *)pScriptAction->Content, szString, sizeof(szString)), sizeof(pQuest->Question));
+                        StripLeadingDialogHash(pQuest->Question);
 
                         if (m_nLastNpcIndex)
                             TReplaceText(pQuest->Question, NPCNAME_KEY, Npc[m_nLastNpcIndex].Name);
@@ -7110,6 +7123,7 @@ void	KPlayer::OnScriptAction(KPhongThanScriptAction * pMsg)
                             if (!bUsingSpeakId)
                             {
                                 g_StrCpyLen(pSpeakList[i].sInformation, pAnswer, sizeof(pSpeakList[i].sInformation));
+                                StripLeadingDialogHash(pSpeakList[i].sInformation);
                                 if (m_nLastNpcIndex)
                                     TReplaceText(pSpeakList[i].sInformation, NPCNAME_KEY, Npc[m_nLastNpcIndex].Name);
                                 TReplaceText(pSpeakList[i].sInformation, PLAYERNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].Name);
@@ -7118,6 +7132,7 @@ void	KPlayer::OnScriptAction(KPhongThanScriptAction * pMsg)
                             else
                             {
                                 g_StrCpyLen(pSpeakList[i].sInformation, g_GetStringRes(atoi(pAnswer), szString, sizeof(szString)), sizeof(pSpeakList[i].sInformation));
+                                StripLeadingDialogHash(pSpeakList[i].sInformation);
                                 if (m_nLastNpcIndex)
                                     TReplaceText(pSpeakList[i].sInformation, NPCNAME_KEY, Npc[m_nLastNpcIndex].Name);
                                 TReplaceText(pSpeakList[i].sInformation, PLAYERNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].Name);
@@ -7138,6 +7153,7 @@ void	KPlayer::OnScriptAction(KPhongThanScriptAction * pMsg)
                             if (!bUsingSpeakId)
                             {
                                 g_StrCpyLen(pSpeakList[i].sInformation, pAnswer, sizeof(pSpeakList[i].sInformation));
+                                StripLeadingDialogHash(pSpeakList[i].sInformation);
                                 if (m_nLastNpcIndex)
                                     TReplaceText(pSpeakList[i].sInformation, NPCNAME_KEY, Npc[m_nLastNpcIndex].Name);
                                 TReplaceText(pSpeakList[i].sInformation, PLAYERNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].Name);
@@ -7146,6 +7162,7 @@ void	KPlayer::OnScriptAction(KPhongThanScriptAction * pMsg)
                             else
                             {
                                 g_StrCpyLen(pSpeakList[i].sInformation, g_GetStringRes(atoi(pAnswer), szString ,sizeof(szString)), sizeof(pSpeakList[i].sInformation));
+                                StripLeadingDialogHash(pSpeakList[i].sInformation);
                                 if (m_nLastNpcIndex)
                                     TReplaceText(pSpeakList[i].sInformation, NPCNAME_KEY, Npc[m_nLastNpcIndex].Name);
                                 TReplaceText(pSpeakList[i].sInformation, PLAYERNAME_KEY, Npc[Player[CLIENT_PLAYER_INDEX].m_nIndex].Name);

@@ -54,6 +54,9 @@ private:
 	LPDIRECTDRAWSURFACE	m_pSurface;
 	long		m_nWidth;// 画布宽度
 	long		m_nHeight;// 画布高度
+	DWORD		m_dwLastSurfaceGen;
+	DWORD		m_dwLastCanvasRecoverTick;
+	BOOL		m_bCanvasInError;
 
 public:
 //	void*		m_pCanvasAlloc;// 分配画布内存
@@ -77,6 +80,9 @@ private:
 	void		UpdateBackBuffer(LPRECT lpRect);
 	void		UpdateFrontBuffer(LPRECT lpRect);
 	bool		GetUpdateRect(LPRECT lpSrc, LPRECT lpDest);
+	void		SyncDisplayParams();
+	BOOL		EnsureSurface(const char* pszCaller);
+	BOOL		RecoverCanvasSurface(const char* pszCaller, HRESULT hrError);
 public:
 	KCanvas();
 	~KCanvas();

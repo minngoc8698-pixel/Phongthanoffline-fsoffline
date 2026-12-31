@@ -45,6 +45,7 @@ static const char szMagicScriptName[][32] =
 #ifndef _SERVER
 #include	"CoreShell.h"
 #include	"KPlayerPK.h"
+#include	"Scene/KScenePlaceC.h"
 
 void KPlayerAI::Init()
 {
@@ -627,20 +628,66 @@ int isCheckMoveBarrier = 1;
 int countIndexVaChamBarriers = 1;
 int countIndexVaChamBarriers2 = 1;
 int countIndexAutoRun = 0;
+static DWORD s_dwAutoRunBestDistTick = 0;
+static double s_dAutoRunMinDist = -1.0;
+static int s_nAutoRunLastTargetX = -1;
+static int s_nAutoRunLastTargetY = -1;
+#define PT_AUTORUN_STUCK_MS 5000
+#define PT_AUTORUN_PROGRESS_MIN_MPS 32.0
+
+static BOOL IsGameWindowFocused()
+{
+	HWND hMain = g_GetMainHWnd();
+	if (!hMain)
+		return FALSE;
+	HWND hFg = GetForegroundWindow();
+	return (hFg == hMain || IsChild(hMain, hFg));
+}
+
+void KPlayerAI::ResetAutoRunState()
+{
+	countRunPlayerMoveMap = 1;
+	countRunPlayerFlagMoveMap = 1;
+	isCheckMoveBarrier = 1;
+	countIndexVaChamBarriers = 1;
+	countIndexVaChamBarriers2 = 1;
+	countIndexAutoRun = 0;
+	s_dwAutoRunBestDistTick = 0;
+	s_dAutoRunMinDist = -1.0;
+	s_nAutoRunLastTargetX = -1;
+	s_nAutoRunLastTargetY = -1;
+}
+
+void KPlayerAI::StopAutoRunMap(BOOL bClearMapFlag)
+{
+	BOOL bWasActive = (m_bAutoRunMap || m_bAutoRunFlagMap);
+	m_bAutoRunMap = FALSE;
+	m_bAutoRunFlagMap = FALSE;
+	ResetAutoRunState();
+	int nNpcIdx = Player[CLIENT_PLAYER_INDEX].m_nIndex;
+	if (nNpcIdx > 0 && nNpcIdx < MAX_NPC)
+	{
+		Npc[nNpcIdx].m_bActivateAutoMoveBarrier1 = FALSE;
+		Npc[nNpcIdx].m_bActivateAutoMoveBarrier2 = FALSE;
+		Npc[nNpcIdx].m_bActivateAutoMoveBarrier3 = FALSE;
+		Npc[nNpcIdx].m_bActivateAutoMoveBarrier4 = FALSE;
+	}
+	if (bClearMapFlag && bWasActive)
+		g_ScenePlace.DirectFindPos(0, 0, FALSE, FALSE);
+}
+
 void KPlayerAI::MoveToRunPlayer()
 {
 	//Set Flag mini map auto run
 	//Input box x y Auto run
-	if (GetAsyncKeyState(VK_SPACE) & 0x80000000)
+	if (IsGameWindowFocused() && (GetAsyncKeyState(VK_SPACE) & 0x8000))
 	{
-		m_bAutoRunMap = FALSE;
-		m_bAutoRunFlagMap = FALSE;
-		countRunPlayerMoveMap = 1;
-		countIndexVaChamBarriers = 1;
+		StopAutoRunMap(TRUE);
+		return;
 	}
 
 	int nNpcIdx = Player[CLIENT_PLAYER_INDEX].m_nIndex;
-	if (m_bAutoRunMap && m_bIsActive == false || m_bAutoRunFlagMap && m_bIsActive == false)
+	if ((m_bAutoRunMap && m_bIsActive == false) || (m_bAutoRunFlagMap && m_bIsActive == false))
 	{
 		int newX;
 		int newY;
@@ -656,10 +703,41 @@ void KPlayerAI::MoveToRunPlayer()
 		}
 
 		//TamLTM Uu tien return neu su dung chuot
-		if (GetAsyncKeyState(VK_LBUTTON) && Player[CLIENT_PLAYER_INDEX].m_nIndex) //Mouse left click button
+		if (IsGameWindowFocused() && (GetAsyncKeyState(VK_LBUTTON) & 0x8000) && Player[CLIENT_PLAYER_INDEX].m_nIndex) //Mouse left click button
 		{
 			countIndexAutoRun++;
 			countIndexVaChamBarriers = 1;
+			s_dwAutoRunBestDistTick = GetTickCount();
+			return;
+		}
+
+		int nCurX = 0, nCurY = 0;
+		Npc[nNpcIdx].GetMpsPos(&nCurX, &nCurY);
+		double dDx = (double)newX - (double)nCurX;
+		double dDy = (double)newY - (double)nCurY;
+		double dDist = sqrt(dDx * dDx + dDy * dDy);
+		if (dDist <= 250.0)
+		{
+			StopAutoRunMap(TRUE);
+			return;
+		}
+
+		DWORD dwNow = GetTickCount();
+		if (newX != s_nAutoRunLastTargetX || newY != s_nAutoRunLastTargetY || s_dAutoRunMinDist < 0.0)
+		{
+			s_nAutoRunLastTargetX = newX;
+			s_nAutoRunLastTargetY = newY;
+			s_dAutoRunMinDist = dDist;
+			s_dwAutoRunBestDistTick = dwNow;
+		}
+		else if (dDist <= s_dAutoRunMinDist - PT_AUTORUN_PROGRESS_MIN_MPS)
+		{
+			s_dAutoRunMinDist = dDist;
+			s_dwAutoRunBestDistTick = dwNow;
+		}
+		else if ((DWORD)(dwNow - s_dwAutoRunBestDistTick) >= PT_AUTORUN_STUCK_MS)
+		{
+			StopAutoRunMap(TRUE);
 			return;
 		}
 
@@ -959,9 +1037,7 @@ void KPlayerAI::MoveToRunPlayer()
 					Npc[nNpcIdx].m_bActivateAutoMoveBarrier4 == FALSE)
 				{
 					//distance = sqrt( (x2 – x1) * (x2 – x1) + (y2 – y1) * (y2 – y1) );
-					int distance, oldX1, oldY1;
-					Npc[nNpcIdx].GetMpsPos(&oldX1, &oldY1);
-					distance = sqrt((newX - oldX1) * (newX - oldX1) + (newY - oldY1) * (newY - oldY1));
+					int distance = (int)dDist;
 
 					if (Npc[nNpcIdx].m_Doing == do_walk && countIndexAutoRun == 1)
 					{
@@ -1232,36 +1308,15 @@ void KPlayerAI::MoveToRunPlayer()
 								return;
 							}
 						}
+						Npc[nNpcIdx].MoveToBarrierPlayer(newX, newY, 0);
 					}
 				}
 			}
 		}
-
-		//Stop move khi dung` lai toa do da~ den'
-		if (Npc[nNpcIdx].m_Doing == do_stand && isCheckMoveBarrier == 1)
-		{
-			countRunPlayerMoveMap++;
-
-			if (countRunPlayerMoveMap == 4)
-			{
-				m_bAutoRunMap = FALSE;
-				m_bAutoRunFlagMap = FALSE;
-				countRunPlayerMoveMap = 1;
-			}
-		}
-		else
-		{
-			countRunPlayerMoveMap = 1;
-		}
 	}
 	else
 	{
-		m_bAutoRunMap = FALSE;
-		m_bAutoRunFlagMap = FALSE;
-		Npc[nNpcIdx].m_bActivateAutoMoveBarrier1 = FALSE;
-		Npc[nNpcIdx].m_bActivateAutoMoveBarrier2 = FALSE;
-		Npc[nNpcIdx].m_bActivateAutoMoveBarrier3 = FALSE;
-		Npc[nNpcIdx].m_bActivateAutoMoveBarrier4 = FALSE;
+		StopAutoRunMap(FALSE);
 	}
 }
 //end code

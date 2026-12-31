@@ -13,6 +13,8 @@
 #include "KMemBase.h"
 #include "KWin32Wnd.h"
 #include "KDDraw.h"
+#include <stdio.h>
+#include <string.h>
 //#include "KMouse.h"
 //---------------------------------------------------------------------------
 ENGINE_API KDirectDraw* g_pDirectDraw = NULL;
@@ -29,6 +31,14 @@ KDirectDraw::KDirectDraw()
 	m_lpDDSPrimary		= NULL;
 	m_lpDDSBackBuf		= NULL;
 	m_lpClipper			= NULL;
+	m_hWndClip			= NULL;
+	m_dwSurfaceGen		= 1;
+	m_dwLastRecoverTick	= 0;
+	m_bPresentInError	= FALSE;
+	m_nDiagLogCount		= 0;
+	m_bSuppressErrorDialog = FALSE;
+	m_hrLastRecoverDetail = DD_OK;
+	m_szLastDiagKey[0]	= 0;
 	m_dwScreenMode		= WINDOWMODE;
 	m_dwScreenWidth		= WND_INIT_WIDTH;
 	m_dwScreenHeight	= WND_INIT_HEIGHT;
@@ -147,6 +157,7 @@ void KDirectDraw::Exit()
 		m_lpClipper->Release();
 		m_lpClipper = NULL;
 	}
+	m_hWndClip = NULL;
 	
 	if (m_lpDirectDraw)
 	{
@@ -219,7 +230,8 @@ BOOL KDirectDraw::SetDisplayMode()
 	// check return value
 	if (hres != DD_OK)
 	{
-		g_DDError(hres);
+		m_hrLastRecoverDetail = hres;
+		if (!m_bSuppressErrorDialog) g_DDError(hres);
 		return FALSE;
 	}
 	
@@ -259,7 +271,8 @@ BOOL KDirectDraw::GetDisplayMode()
 	// check return value
 	if (hres != DD_OK)
 	{
-		g_DDError(hres);
+		m_hrLastRecoverDetail = hres;
+		if (!m_bSuppressErrorDialog) g_DDError(hres);
 		return FALSE;
 	}
 	
@@ -315,7 +328,8 @@ BOOL KDirectDraw::CreateSurface()
 	// check return vlue
 	if (hres != DD_OK)
 	{
-		g_DDError(hres);
+		m_hrLastRecoverDetail = hres;
+		if (!m_bSuppressErrorDialog) g_DDError(hres);
 		return FALSE;
 	}
 
@@ -346,7 +360,8 @@ BOOL KDirectDraw::CreateSurface()
 	// check return value
 	if (hres != DD_OK)
 	{
-		g_DDError(hres);
+		m_hrLastRecoverDetail = hres;
+		if (!m_bSuppressErrorDialog) g_DDError(hres);
 		return FALSE;
 	}
 
@@ -384,19 +399,195 @@ LPDIRECTDRAWSURFACE KDirectDraw::CreateSurface(int nWidth, int nHeight)
 // 返回:	TRUE	成功
 //			FALSE	失败
 //---------------------------------------------------------------------------
-BOOL KDirectDraw::RestoreSurface()
+static const char* DescribeDDError(HRESULT hr)
 {
-	if (m_lpDDSPrimary)
+	switch (hr)
 	{
-		if (m_lpDDSPrimary->IsLost())
-			m_lpDDSPrimary->Restore();
+	case DD_OK: return "DD_OK";
+	case DDERR_SURFACELOST: return "DDERR_SURFACELOST";
+	case DDERR_WRONGMODE: return "DDERR_WRONGMODE";
+	case DDERR_SURFACEBUSY: return "DDERR_SURFACEBUSY";
+	case DDERR_WASSTILLDRAWING: return "DDERR_WASSTILLDRAWING";
+	case DDERR_NOEXCLUSIVEMODE: return "DDERR_NOEXCLUSIVEMODE";
+	case DDERR_INCOMPATIBLEPRIMARY: return "DDERR_INCOMPATIBLEPRIMARY";
+	case DDERR_INVALIDOBJECT: return "DDERR_INVALIDOBJECT";
+	case DDERR_INVALIDRECT: return "DDERR_INVALIDRECT";
+	case DDERR_GENERIC: return "DDERR_GENERIC";
+	case DDERR_UNSUPPORTED: return "DDERR_UNSUPPORTED";
+	default: return "DDERR_OTHER";
 	}
+}
+
+void KDirectDraw::LogPresentEvent(const char* pszFunc, HRESULT hr, const char* pszAction)
+{
+	const char* fn = pszFunc ? pszFunc : "unknown";
+	const char* act = pszAction ? pszAction : "";
+	char szKey[160];
+	_snprintf(szKey, sizeof(szKey) - 1, "%s|0x%08lX|%s", fn, (unsigned long)hr, act);
+	szKey[sizeof(szKey) - 1] = 0;
+	if (strcmp(szKey, m_szLastDiagKey) == 0)
+		return;
+	strncpy(m_szLastDiagKey, szKey, sizeof(m_szLastDiagKey) - 1);
+	m_szLastDiagKey[sizeof(m_szLastDiagKey) - 1] = 0;
+	if (m_nDiagLogCount >= 4096)
+		return;
+	SYSTEMTIME st;
+	GetLocalTime(&st);
+	FILE* fp = fopen("present_diag.log", "a+t");
+	if (fp)
+	{
+		fprintf(fp, "%04u-%02u-%02u %02u:%02u:%02u.%03u func=%s hr=0x%08lX(%s) result=%s\n",
+			st.wYear, st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond, st.wMilliseconds,
+			fn, (unsigned long)hr, DescribeDDError(hr), act);
+		fclose(fp);
+		m_nDiagLogCount++;
+	}
+}
+
+BOOL KDirectDraw::RecreateSurfaces(const char* pszCaller, HRESULT hrCause)
+{
+	if (m_lpDirectDraw == NULL)
+	{
+		LogPresentEvent(pszCaller, hrCause, "recreate_no_ddraw");
+		m_bPresentInError = TRUE;
+		return FALSE;
+	}
+	if (m_lpClipper)
+	{
+		m_lpClipper->Release();
+		m_lpClipper = NULL;
+	}
+	m_hWndClip = NULL;
 	if (m_lpDDSBackBuf)
 	{
-		if (m_lpDDSBackBuf->IsLost())
-			m_lpDDSBackBuf->Restore();
+		m_lpDDSBackBuf->Release();
+		m_lpDDSBackBuf = NULL;
 	}
+	if (m_lpDDSPrimary)
+	{
+		m_lpDDSPrimary->Release();
+		m_lpDDSPrimary = NULL;
+	}
+	BOOL bOldSuppress = m_bSuppressErrorDialog;
+	m_bSuppressErrorDialog = TRUE;
+	m_hrLastRecoverDetail = DD_OK;
+	BOOL bModeOk = (m_dwScreenMode == FULLSCREEN) ? SetDisplayMode() : GetDisplayMode();
+	BOOL bOk = bModeOk && CreateSurface() && GetSurfaceDesc() && CreateClipper();
+	m_bSuppressErrorDialog = bOldSuppress;
+	if (!bOk)
+	{
+		if (m_lpClipper) { m_lpClipper->Release(); m_lpClipper = NULL; }
+		m_hWndClip = NULL;
+		if (m_lpDDSBackBuf) { m_lpDDSBackBuf->Release(); m_lpDDSBackBuf = NULL; }
+		if (m_lpDDSPrimary) { m_lpDDSPrimary->Release(); m_lpDDSPrimary = NULL; }
+		char szAct[64];
+		_snprintf(szAct, sizeof(szAct) - 1, "recreate_fail(0x%08lX)", (unsigned long)m_hrLastRecoverDetail);
+		szAct[sizeof(szAct) - 1] = 0;
+		LogPresentEvent(pszCaller, hrCause, szAct);
+		m_bPresentInError = TRUE;
+		return FALSE;
+	}
+	m_dwSurfaceGen++;
+	LogPresentEvent(pszCaller, hrCause, "recreate_ok");
+	m_bPresentInError = FALSE;
+	strcpy(m_szLastDiagKey, "OK");
 	return TRUE;
+}
+
+BOOL KDirectDraw::RecoverSurfaces(const char* pszCaller, HRESULT hrError, LPDIRECTDRAWSURFACE pExtraSurface)
+{
+	DWORD dwNow = GetTickCount();
+	if (m_bPresentInError && (DWORD)(dwNow - m_dwLastRecoverTick) < 250)
+		return FALSE;
+	m_dwLastRecoverTick = dwNow;
+
+	HRESULT hrExtra = DD_OK;
+	if (pExtraSurface && pExtraSurface->IsLost() != DD_OK)
+		hrExtra = pExtraSurface->Restore();
+
+	BOOL bNeedRecreate = (hrError == DDERR_WRONGMODE || hrExtra == DDERR_WRONGMODE ||
+		m_lpDDSPrimary == NULL || m_lpDDSBackBuf == NULL);
+	if (!bNeedRecreate)
+	{
+		HRESULT hrRestP = DD_OK;
+		HRESULT hrRestB = DD_OK;
+		if (m_lpDDSPrimary->IsLost() != DD_OK || hrError == DDERR_SURFACELOST)
+			hrRestP = m_lpDDSPrimary->Restore();
+		if (hrRestP == DD_OK && m_lpDDSBackBuf && m_lpDDSBackBuf->IsLost() != DD_OK)
+			hrRestB = m_lpDDSBackBuf->Restore();
+		if (hrRestP == DDERR_WRONGMODE || hrRestB == DDERR_WRONGMODE)
+		{
+			bNeedRecreate = TRUE;
+		}
+		else if (hrRestP == DD_OK && hrRestB == DD_OK && hrExtra == DD_OK)
+		{
+			m_dwSurfaceGen++;
+			LogPresentEvent(pszCaller, hrError, "restore_ok");
+			m_bPresentInError = FALSE;
+			strcpy(m_szLastDiagKey, "OK");
+			return TRUE;
+		}
+		else if (hrRestP == DDERR_NOEXCLUSIVEMODE || hrRestB == DDERR_NOEXCLUSIVEMODE)
+		{
+			char szAct[80];
+			_snprintf(szAct, sizeof(szAct) - 1, "restore_noexcl(p=0x%08lX,b=0x%08lX)",
+				(unsigned long)hrRestP, (unsigned long)hrRestB);
+			szAct[sizeof(szAct) - 1] = 0;
+			LogPresentEvent(pszCaller, hrError, szAct);
+			m_bPresentInError = TRUE;
+			return FALSE;
+		}
+		else if (hrRestP != DD_OK || hrRestB != DD_OK)
+		{
+			bNeedRecreate = TRUE;
+		}
+		else
+		{
+			char szAct[80];
+			_snprintf(szAct, sizeof(szAct) - 1, "extra_restore_fail(0x%08lX)", (unsigned long)hrExtra);
+			szAct[sizeof(szAct) - 1] = 0;
+			LogPresentEvent(pszCaller, hrError, szAct);
+			m_bPresentInError = TRUE;
+			return FALSE;
+		}
+	}
+	return RecreateSurfaces(pszCaller, hrError);
+}
+
+BOOL KDirectDraw::RestoreSurface()
+{
+	if (!m_lpDirectDraw)
+		return FALSE;
+	BOOL bNeed = (m_lpDDSPrimary == NULL || m_lpDDSBackBuf == NULL);
+	if (!bNeed && m_lpDDSPrimary->IsLost() != DD_OK)
+		bNeed = TRUE;
+	if (!bNeed && m_lpDDSBackBuf->IsLost() != DD_OK)
+		bNeed = TRUE;
+	if (!bNeed)
+		return TRUE;
+	return RecoverSurfaces("RestoreSurface", DDERR_SURFACELOST);
+}
+
+void KDirectDraw::OnDisplayChange()
+{
+	if (!m_lpDirectDraw)
+		return;
+	if (m_dwScreenMode == WINDOWMODE)
+	{
+		DWORD dwOldW = m_dwScreenWidth;
+		DWORD dwOldH = m_dwScreenHeight;
+		DWORD dwOldPitch = m_dwScreenPitch;
+		BOOL bOldSuppress = m_bSuppressErrorDialog;
+		m_bSuppressErrorDialog = TRUE;
+		BOOL bGotMode = GetDisplayMode();
+		m_bSuppressErrorDialog = bOldSuppress;
+		if (bGotMode && (dwOldW != m_dwScreenWidth || dwOldH != m_dwScreenHeight || dwOldPitch != m_dwScreenPitch))
+		{
+			RecreateSurfaces("OnDisplayChange", DDERR_WRONGMODE);
+			return;
+		}
+	}
+	RestoreSurface();
 }
 //---------------------------------------------------------------------------
 // 函数:	GetSurfaceDesc
@@ -423,7 +614,8 @@ BOOL KDirectDraw::GetSurfaceDesc()
 	hres = m_lpDDSBackBuf->GetSurfaceDesc(&ddsd);
 	if (hres != DD_OK)
 	{
-		g_DDError(hres);
+		m_hrLastRecoverDetail = hres;
+		if (!m_bSuppressErrorDialog) g_DDError(hres);
 		return FALSE;
 	}
 	
@@ -470,7 +662,8 @@ BOOL KDirectDraw::CreateClipper()
 	hres = m_lpDirectDraw->CreateClipper(0, &m_lpClipper, NULL);
 	if (hres != DD_OK)
 	{
-		g_DDError(hres);
+		m_hrLastRecoverDetail = hres;
+		if (!m_bSuppressErrorDialog) g_DDError(hres);
 		return FALSE;
 	}
 
@@ -482,7 +675,8 @@ BOOL KDirectDraw::CreateClipper()
 	hres = m_lpDDSPrimary->SetClipper(m_lpClipper);
 	if( hres != DD_OK )
 	{
-		g_DDError(hres);
+		m_hrLastRecoverDetail = hres;
+		if (!m_bSuppressErrorDialog) g_DDError(hres);
 		return FALSE;
 	}
 
@@ -504,18 +698,11 @@ BOOL KDirectDraw::CreateClipper()
 //---------------------------------------------------------------------------
 void KDirectDraw::SetClipperHWnd(HWND hWnd)
 {
-	static HWND hWndClip;
-
-	// check handle of window
-	if (hWndClip == hWnd)
+	if (m_hWndClip == hWnd)
 		return;
-	
-	// save the handle of window
-	hWndClip = hWnd;
-	
-	// set handle of window
+	m_hWndClip = hWnd;
 	if (m_lpClipper)
-		m_lpClipper->SetHWnd(0, hWndClip);
+		m_lpClipper->SetHWnd(0, m_hWndClip);
 }
 //---------------------------------------------------------------------------
 // 函数:	WaitForVerticalBlankBegin
@@ -548,11 +735,70 @@ void KDirectDraw::WaitForVerticalBlankEnd()
 void KDirectDraw::FillBackBuffer(DWORD dwColor)
 {
 	DDBLTFX ddbltfx;
-	if (m_lpDDSBackBuf == NULL)
+	if (m_lpDDSBackBuf == NULL && !RecoverSurfaces("FillBackBuffer", DDERR_SURFACELOST))
 		return;
 	ddbltfx.dwSize = sizeof(ddbltfx);
 	ddbltfx.dwFillColor = dwColor;
-	m_lpDDSBackBuf->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &ddbltfx);
+	HRESULT hres = m_lpDDSBackBuf->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &ddbltfx);
+	if (hres != DD_OK && hres != DDERR_WASSTILLDRAWING)
+	{
+		if (RecoverSurfaces("FillBackBuffer", hres) && m_lpDDSBackBuf)
+		{
+			HRESULT hres2 = m_lpDDSBackBuf->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &ddbltfx);
+			if (hres2 != DD_OK && hres2 != DDERR_WASSTILLDRAWING)
+			{
+				LogPresentEvent("FillBackBuffer_retry", hres2, "blt_fail_after_recover");
+				m_bPresentInError = TRUE;
+			}
+		}
+	}
+}
+//---------------------------------------------------------------------------
+// 函数:	UpdateScreen
+// 功能:	刷新屏幕
+// 参数:	LPRECT
+// 返回:	void
+//---------------------------------------------------------------------------
+void KDirectDraw::UpdateScreen(LPRECT lpRect)
+{
+	if ((m_lpDDSPrimary == NULL || m_lpDDSBackBuf == NULL) &&
+		!RecoverSurfaces("UpdateScreen", DDERR_SURFACELOST))
+		return;
+	HRESULT hres = m_lpDDSPrimary->Blt(lpRect, m_lpDDSBackBuf, lpRect, DDBLT_WAIT, NULL);
+	if (hres == DD_OK)
+	{
+		if (m_bPresentInError)
+		{
+			LogPresentEvent("UpdateScreen", DD_OK, "recovered");
+			m_bPresentInError = FALSE;
+			strcpy(m_szLastDiagKey, "OK");
+		}
+		return;
+	}
+	if (hres == DDERR_WASSTILLDRAWING)
+		return;
+	if (RecoverSurfaces("UpdateScreen", hres) && m_lpDDSPrimary && m_lpDDSBackBuf)
+	{
+		RECT rcSafe;
+		LPRECT lpRetryRect = lpRect;
+		if (lpRect)
+		{
+			rcSafe = *lpRect;
+			if (rcSafe.left < 0) rcSafe.left = 0;
+			if (rcSafe.top < 0) rcSafe.top = 0;
+			if (rcSafe.right > (LONG)m_dwScreenWidth) rcSafe.right = (LONG)m_dwScreenWidth;
+			if (rcSafe.bottom > (LONG)m_dwScreenHeight) rcSafe.bottom = (LONG)m_dwScreenHeight;
+			if (rcSafe.left >= rcSafe.right || rcSafe.top >= rcSafe.bottom)
+				return;
+			lpRetryRect = &rcSafe;
+		}
+		HRESULT hres2 = m_lpDDSPrimary->Blt(lpRetryRect, m_lpDDSBackBuf, lpRetryRect, DDBLT_WAIT, NULL);
+		if (hres2 != DD_OK && hres2 != DDERR_WASSTILLDRAWING)
+		{
+			LogPresentEvent("UpdateScreen_retry", hres2, "blt_fail_after_recover");
+			m_bPresentInError = TRUE;
+		}
+	}
 }
 //---------------------------------------------------------------------------
 // 函数:	UpdateScreenZoom
@@ -562,8 +808,31 @@ void KDirectDraw::FillBackBuffer(DWORD dwColor)
 //---------------------------------------------------------------------------
 void KDirectDraw::UpdateScreenZoom(LPRECT lpRect)
 {
-	if (m_lpDDSPrimary)
-		m_lpDDSPrimary->Blt(NULL, m_lpDDSBackBuf, lpRect, DDBLT_WAIT, NULL);
+	if ((m_lpDDSPrimary == NULL || m_lpDDSBackBuf == NULL) &&
+		!RecoverSurfaces("UpdateScreenZoom", DDERR_SURFACELOST))
+		return;
+	HRESULT hres = m_lpDDSPrimary->Blt(NULL, m_lpDDSBackBuf, lpRect, DDBLT_WAIT, NULL);
+	if (hres == DD_OK)
+	{
+		if (m_bPresentInError)
+		{
+			LogPresentEvent("UpdateScreenZoom", DD_OK, "recovered");
+			m_bPresentInError = FALSE;
+			strcpy(m_szLastDiagKey, "OK");
+		}
+		return;
+	}
+	if (hres == DDERR_WASSTILLDRAWING)
+		return;
+	if (RecoverSurfaces("UpdateScreenZoom", hres) && m_lpDDSPrimary && m_lpDDSBackBuf)
+	{
+		HRESULT hres2 = m_lpDDSPrimary->Blt(NULL, m_lpDDSBackBuf, lpRect, DDBLT_WAIT, NULL);
+		if (hres2 != DD_OK && hres2 != DDERR_WASSTILLDRAWING)
+		{
+			LogPresentEvent("UpdateScreenZoom_retry", hres2, "blt_fail_after_recover");
+			m_bPresentInError = TRUE;
+		}
+	}
 }
 //---------------------------------------------------------------------------
 // 函数:	SetWindowStyle
@@ -604,16 +873,50 @@ void KDirectDraw::SetWindowStyle()
 
 void KDirectDraw::BltToFrontBuffer(LPDIRECTDRAWSURFACE pSurface, RECT* pDestRect, RECT* pSrcRect)
 {
-	if (m_lpDDSPrimary && pSurface)
+	if (!pSurface)
+		return;
+	if (m_lpDDSPrimary == NULL && !RecoverSurfaces("BltToFrontBuffer", DDERR_SURFACELOST, pSurface))
+		return;
+	HRESULT hres = m_lpDDSPrimary->Blt(pDestRect, pSurface, pSrcRect, DDBLT_WAIT, NULL);
+	if (hres == DD_OK)
 	{
-		m_lpDDSPrimary->Blt(pDestRect, pSurface, pSrcRect, DDBLT_WAIT, NULL);
+		if (m_bPresentInError)
+		{
+			LogPresentEvent("BltToFrontBuffer", DD_OK, "recovered");
+			m_bPresentInError = FALSE;
+			strcpy(m_szLastDiagKey, "OK");
+		}
+		return;
+	}
+	if (hres == DDERR_WASSTILLDRAWING)
+		return;
+	if (RecoverSurfaces("BltToFrontBuffer", hres, pSurface) && m_lpDDSPrimary)
+	{
+		HRESULT hres2 = m_lpDDSPrimary->Blt(pDestRect, pSurface, pSrcRect, DDBLT_WAIT, NULL);
+		if (hres2 != DD_OK && hres2 != DDERR_WASSTILLDRAWING)
+		{
+			LogPresentEvent("BltToFrontBuffer_retry", hres2, "blt_fail_after_recover");
+			m_bPresentInError = TRUE;
+		}
 	}
 }
 
 void KDirectDraw::BltToBackBuffer(LPDIRECTDRAWSURFACE pSurface, RECT* pDestRect, RECT* pSrcRect)
 {
-	if (m_lpDDSBackBuf && pSurface)
+	if (!pSurface)
+		return;
+	if (m_lpDDSBackBuf == NULL && !RecoverSurfaces("BltToBackBuffer", DDERR_SURFACELOST, pSurface))
+		return;
+	HRESULT hres = m_lpDDSBackBuf->Blt(pDestRect, pSurface, pSrcRect, DDBLT_WAIT, NULL);
+	if (hres == DD_OK || hres == DDERR_WASSTILLDRAWING)
+		return;
+	if (RecoverSurfaces("BltToBackBuffer", hres, pSurface) && m_lpDDSBackBuf)
 	{
-		m_lpDDSBackBuf->Blt(pDestRect, pSurface, pSrcRect, DDBLT_WAIT, NULL);
+		HRESULT hres2 = m_lpDDSBackBuf->Blt(pDestRect, pSurface, pSrcRect, DDBLT_WAIT, NULL);
+		if (hres2 != DD_OK && hres2 != DDERR_WASSTILLDRAWING)
+		{
+			LogPresentEvent("BltToBackBuffer_retry", hres2, "blt_fail_after_recover");
+			m_bPresentInError = TRUE;
+		}
 	}
 }

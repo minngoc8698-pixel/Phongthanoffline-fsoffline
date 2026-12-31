@@ -54,8 +54,8 @@ int LuaMsgBoxCompat(Lua_State* L)
     Lua_SetTopIndex(L,0);
     if(numeric) Lua_PushNumber(L,resource);else Lua_PushString(L,prompt);
     Lua_PushNumber(L,no[0]?2:1);
-    char option[96];sprintf(option,"OK/%s",yes);Lua_PushString(L,option);
-    if(no[0]){sprintf(option,"Cancel/%s",no);Lua_PushString(L,option);}
+    char option[128];sprintf(option,"\247\345ng \375/%s",yes);Lua_PushString(L,option);
+    if(no[0]){sprintf(option,"H\361y/%s",no);Lua_PushString(L,option);}
     return LuaSelectUI(L);
 }
 

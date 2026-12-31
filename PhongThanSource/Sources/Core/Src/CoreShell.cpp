@@ -3762,6 +3762,8 @@ int KCoreShell::UseSkill(int x, int y, int nSkillID)
 	if (Player[CLIENT_PLAYER_INDEX].CheckTrading())
 		return 0;
 
+	Player[CLIENT_PLAYER_INDEX].m_cAI.StopAutoRunMap(TRUE);
+
 	int nX = x;
 	int nY = y;
 	int nZ = 0;
@@ -3888,6 +3890,9 @@ int KCoreShell::LockSomeoneUseSkill(int nTargetIndex, int nSkillID)
 	if (nTargetIndex == nIndex)
 		return 0;
 
+	if (nTargetIndex > 0)
+		Player[CLIENT_PLAYER_INDEX].m_cAI.StopAutoRunMap(TRUE);
+
 	if (Npc[nIndex].IsCanInput())
 	{
 		int nIdx = 0;
@@ -3919,6 +3924,9 @@ int KCoreShell::LockSomeoneAction(int nTargetIndex)
 
 	if (nTargetIndex == nIndex)
 		return 0;
+
+	if (nTargetIndex > 0 && nTargetIndex < MAX_NPC)
+		Player[CLIENT_PLAYER_INDEX].m_cAI.StopAutoRunMap(TRUE);
 	if (nTargetIndex <= 0 || nTargetIndex >= MAX_NPC)	//ȡ��Lock
 	{
 		Npc[nIndex].m_nPeopleIdx = 0;
@@ -3945,7 +3953,10 @@ int KCoreShell::LockObjectAction(int nTargetIndex)
 	if (nTargetIndex <= 0)	//ȡ��Lock
 		Npc[nIndex].m_nObjectIdx = 0;
 	else
+	{
+		Player[CLIENT_PLAYER_INDEX].m_cAI.StopAutoRunMap(TRUE);
 		Npc[nIndex].m_nObjectIdx = nTargetIndex;
+	}
 
 	return 1;
 }
@@ -3955,6 +3966,8 @@ void KCoreShell::GotoWhere(int x, int y, int mode)
 
 	if (Player[CLIENT_PLAYER_INDEX].CheckTrading())
 		return;
+
+	Player[CLIENT_PLAYER_INDEX].m_cAI.StopAutoRunMap(TRUE);
 
 	if (mode < 0 || mode > 2)
 		return;
@@ -4007,6 +4020,8 @@ void KCoreShell::Goto(int nDir, int mode)
 {
 	if (nDir < 0 || nDir > 63)
 		return;
+
+	Player[CLIENT_PLAYER_INDEX].m_cAI.StopAutoRunMap(TRUE);
 
 	if (mode < 0 || mode > 2)
 		return;
@@ -4902,6 +4917,8 @@ void KCoreShell::CheckHoverMouseMiniMap(BOOL hoverM)
 //Nhap box toa do thi set true
 void KCoreShell::SetAutoRun(BOOL autoRun)
 {
+	if (autoRun)
+		Player[CLIENT_PLAYER_INDEX].m_cAI.ResetAutoRunState();
 	Player[CLIENT_PLAYER_INDEX].m_cAI.m_bAutoRunMap = autoRun; // auto run;
 //	g_DebugLog("%d ", autoRun);
 }
@@ -4909,6 +4926,8 @@ void KCoreShell::SetAutoRun(BOOL autoRun)
 //Cam co toa do thi set true
 void KCoreShell::SetFlagAutoRun(BOOL autoRunFlag, int x, int y)
 {
+	if (autoRunFlag)
+		Player[CLIENT_PLAYER_INDEX].m_cAI.ResetAutoRunState();
 	Player[CLIENT_PLAYER_INDEX].m_cAI.m_bAutoRunFlagMap = autoRunFlag; // auto run;
 	Player[CLIENT_PLAYER_INDEX].m_cAI.m_nFlagMapX = x; // auto run;
 	Player[CLIENT_PLAYER_INDEX].m_cAI.m_nFlagMapY = y; // auto run;
@@ -4938,8 +4957,7 @@ void KCoreShell::SetFlagMode(BOOL bFlag)
 {
 	//Set cam co map mini
 	g_ScenePlace.bFlagMode = bFlag;
-	Player[CLIENT_PLAYER_INDEX].m_cAI.m_bAutoRunMap = FALSE; // auto run;
-	Player[CLIENT_PLAYER_INDEX].m_cAI.m_bAutoRunFlagMap = FALSE;
+	Player[CLIENT_PLAYER_INDEX].m_cAI.StopAutoRunMap(FALSE);
 }
 
 void KCoreShell::GetSizeItem(unsigned int uItemId, int *nW, int *nH)

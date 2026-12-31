@@ -833,7 +833,8 @@ int	TGetEncodedTextLineCount(const char* pBuffer, int nCount, int nWrapCharaNum,
 		if (bNextLine == false && fNumChars && fNumChars + 3 >= nWrapCharaNum)
 		{
 			const char* pNext = TGetSecondVisibleCharacterThisLine(pBuffer, nPos, nCount);
-			if (pNext && TIsCharacterNotAlowAtLineHead(pNext))
+			int nNotAllowLen = pNext ? TIsCharacterNotAlowAtLineHead(pNext) : 0;
+			if (nNotAllowLen > 0 && fNumChars + 1 + nNotAllowLen > nWrapCharaNum)
 				bNextLine = true;
 		}
 		if (bNextLine)
@@ -992,7 +993,8 @@ int	TGetEncodedItemChatLineCount(const char* pBuffer, int nCount, int nWrapChara
 		if (bNextLine == false && fNumChars && fNumChars + 3 >= nWrapCharaNum)
 		{
 			const char* pNext = TGetSecondVisibleCharacterThisLine(pBuffer, nPos, nCount);
-			if (pNext && TIsCharacterNotAlowAtLineHead(pNext))
+			int nNotAllowLen = pNext ? TIsCharacterNotAlowAtLineHead(pNext) : 0;
+			if (nNotAllowLen > 0 && fNumChars + 1 + nNotAllowLen > nWrapCharaNum)
 				bNextLine = true;
 		}
 		if (bNextLine)
@@ -1146,7 +1148,8 @@ int TGetEncodeStringLineHeadPos(const char* pBuffer, int nCount, int nLine, int 
 		if (bNextLine == false && fNumChars && fNumChars + 3 >= nWrapCharaNum)
 		{
 			const char* pNext = TGetSecondVisibleCharacterThisLine(pBuffer, nPos, nCount);
-			if (pNext && TIsCharacterNotAlowAtLineHead(pNext))
+			int nNotAllowLen = pNext ? TIsCharacterNotAlowAtLineHead(pNext) : 0;
+			if (nNotAllowLen > 0 && fNumChars + 1 + nNotAllowLen > nWrapCharaNum)
 				bNextLine = true;
 		}
 		if (bNextLine)

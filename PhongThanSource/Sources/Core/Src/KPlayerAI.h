@@ -188,6 +188,10 @@ public:
 	//TamLTM Move To Run
 	void	MoveToRunPlayer();
 	void	MoveQuanhDiem();
+#ifndef _SERVER
+	void	ResetAutoRunState();
+	void	StopAutoRunMap(BOOL bClearMapFlag = TRUE);
+#endif
 
 	void			ClearArrayNpcOverLook(){memset(m_nArrayNpcOverLook, 0, sizeof(m_nArrayNpcOverLook));};
 	void			ClearArrayObjectOverLook(){memset(m_nArrayObjectOverLook, 0, sizeof(m_nArrayObjectOverLook));};

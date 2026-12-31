@@ -272,6 +272,15 @@ void* KImageStore2::GetImage(const char* pszImage, unsigned int& uImage,
 				}
 				else if (ImgObj.bType == ISI_T_BITMAP16)
 				{
+					if (ImgObj.pSurface && ImgObj.pSurface->IsLost() != DD_OK)
+					{
+						if (ImgObj.pSurface->Restore() != DD_OK)
+						{
+							ImgObj.pSurface->Release();
+							ImgObj.pSurface = CreateDirectDrawSurfaceFromBitmap(
+								(KSGImageContent*)(ImgObj.pObject));
+						}
+					}
 					pFrameData = ImgObj.pSurface;
 				}
 			}

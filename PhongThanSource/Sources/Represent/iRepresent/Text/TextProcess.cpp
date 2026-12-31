@@ -193,7 +193,8 @@ int KTextProcess::GetSimplexText(int &nSimplexStartPos, KTP_CTRL& HeadCtrl, KTP_
 			if (!bAutoWrap && m_nCurrentLineLen && m_nCurrentLineLen + 3 >= m_nMaxLineLen)
 			{
 				const char* pNext = TGetSecondVisibleCharacterThisLine((const char*)m_pBuffer, m_nReadPos, m_nCount);
-				if (pNext && TIsCharacterNotAlowAtLineHead(pNext))
+				int nNotAllowLen = pNext ? TIsCharacterNotAlowAtLineHead(pNext) : 0;
+				if (nNotAllowLen > 0 && m_nCurrentLineLen + 1 + nNotAllowLen > m_nMaxLineLen)
 					bAutoWrap = true;
 			}
 			if (bAutoWrap)

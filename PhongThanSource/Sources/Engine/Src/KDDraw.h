@@ -27,6 +27,14 @@ private:
 	LPDIRECTDRAWSURFACE	m_lpDDSPrimary;
 	LPDIRECTDRAWSURFACE	m_lpDDSBackBuf;
 	LPDIRECTDRAWCLIPPER m_lpClipper;
+	HWND		m_hWndClip;
+	DWORD		m_dwSurfaceGen;
+	DWORD		m_dwLastRecoverTick;
+	BOOL		m_bPresentInError;
+	int			m_nDiagLogCount;
+	BOOL		m_bSuppressErrorDialog;
+	HRESULT		m_hrLastRecoverDetail;
+	char		m_szLastDiagKey[160];
 private:
 	DWORD		m_dwScreenMode;
 	DWORD		m_dwScreenWidth;
@@ -43,6 +51,8 @@ private:
 	BOOL		GetDisplayMode();
 	BOOL		SetDisplayMode();
 	void		SetWindowStyle();
+	BOOL		RecreateSurfaces(const char* pszCaller, HRESULT hrCause);
+	BOOL		RecoverSurfaces(const char* pszCaller, HRESULT hrError, LPDIRECTDRAWSURFACE pExtraSurface = NULL);
 
 public:
 	KDirectDraw();
@@ -53,6 +63,9 @@ public:
 	void		WaitForVerticalBlankBegin();
 	void		WaitForVerticalBlankEnd();
 	BOOL		RestoreSurface();
+	void		OnDisplayChange();
+	void		LogPresentEvent(const char* pszFunc, HRESULT hr, const char* pszAction);
+	DWORD		GetSurfaceGeneration() const { return m_dwSurfaceGen; }
 	void		SetClipperHWnd(HWND hWnd);
 	PVOID		LockPrimaryBuffer();
 	void		UnLockPrimaryBuffer();
@@ -153,27 +166,6 @@ inline void KDirectDraw::UnLockBackBuffer()
 		m_lpDDSBackBuf->Unlock(NULL);
 }
 
-//---------------------------------------------------------------------------
-// 函数:	UpdateScreen
-// 功能:	刷新屏幕
-// 参数:	LPRECT
-// 返回:	void
-//---------------------------------------------------------------------------
-inline void KDirectDraw::UpdateScreen(LPRECT lpRect)
-{
-    //if (m_dwScreenMode == FULLSCREEN)
-    //{
-    //    速度是快,但是会导致输入法闪烁  
-    //    m_lpDDSPrimary->Flip(NULL, DDFLIP_WAIT);
-    //}
-    //else
-    //{
-	    if (m_lpDDSPrimary)
-	    {
-		    m_lpDDSPrimary->Blt(lpRect, m_lpDDSBackBuf, lpRect, DDBLT_WAIT, NULL);
-	    }
-    //}
-}
 
 
 

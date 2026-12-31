@@ -1297,6 +1297,13 @@ void KScenePlaceMapC::DirectFindPos(int nX, int nY, BOOL bSync, BOOL bPaintLine)
 	m_DirectPos.x = nDesX;
 	m_DirectPos.y = nDesY;
 	m_bPaintLine = bPaintLine;
+	int nNpcIdx = Player[CLIENT_PLAYER_INDEX].m_nIndex;
+	if (nNpcIdx > 0 && nNpcIdx < MAX_NPC)
+	{
+		int mX = (m_DirectPos.x / 16) * 8 * 32;
+		int mY = (m_DirectPos.y / 16) * 16 * 32;
+		Npc[nNpcIdx].MiniMapXY(mX, mY);
+	}
 //	m_bLineDraw = bPaintLine;
 }
 

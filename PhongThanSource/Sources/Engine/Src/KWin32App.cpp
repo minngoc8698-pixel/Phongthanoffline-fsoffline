@@ -275,6 +275,10 @@ LRESULT KWin32App::MsgProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 			return 0;
 		break;
 
+	case WM_DISPLAYCHANGE:
+		if (g_pDirectDraw)
+			g_pDirectDraw->OnDisplayChange();
+		break;
 	case WM_ACTIVATEAPP:
 		m_bActive = (BOOL)wParam;
 		if (m_bActive && g_pDirectDraw)
