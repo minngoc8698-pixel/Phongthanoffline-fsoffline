@@ -54,7 +54,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $scope = '${{ inputs.scope }}'
-          if (-not $scope) { $scope = 'client' }
+          if (-not $scope) { $scope = 'all' }
           $custom = '${{ inputs.targets }}'.Trim()
           $useAsan = ('${{ inputs.asan }}' -eq 'true')
 
@@ -124,7 +124,7 @@ jobs:
             }
           }
 
-          if ('${{ inputs.scope }}' -eq 'all' -or '${{ inputs.targets }}' -match 'GameServer|CoreServer|Bishop|Goddess') {
+          if (-not '${{ inputs.scope }}' -or '${{ inputs.scope }}' -eq 'all' -or '${{ inputs.targets }}' -match 'GameServer|CoreServer|Bishop|Goddess') {
             New-Item -ItemType Directory -Force -Path $serverStage, $serverPdbStage | Out-Null
             Get-ChildItem -Path (Join-Path $PWD 'PhongThanSource\OutputModern\Server\*') -Include '*.exe','*.dll' -File | ForEach-Object {
               Copy-Item -LiteralPath $_.FullName -Destination $serverStage -Force
